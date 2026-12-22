@@ -1,0 +1,10 @@
+# Mean influence per passage type: gold vs distractor, cited vs not.
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX pr:   <http://example.org/provrag#>
+SELECT ?gold ?cited (COUNT(?u) AS ?n) (AVG(?delta) AS ?mean_delta) WHERE {
+  ?claim prov:qualifiedUsage ?u .
+  ?u prov:entity ?p ; pr:cited ?cited ; pr:influence ?delta .
+  ?p pr:isGold ?gold .
+}
+GROUP BY ?gold ?cited
+ORDER BY ?gold ?cited

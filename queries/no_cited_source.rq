@@ -1,0 +1,8 @@
+# Claims with at least one number but no cited passage.
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX pr:   <http://example.org/provrag#>
+SELECT DISTINCT ?claim ?text WHERE {
+  ?claim a pr:Claim ; pr:text ?text ; pr:hasQuantity ?q .
+  FILTER NOT EXISTS { ?claim prov:qualifiedUsage ?u . ?u pr:cited true }
+}
+ORDER BY ?claim

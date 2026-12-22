@@ -1,0 +1,4 @@
+# Number of claims per verifier verdict.
+PREFIX pr: <http://example.org/provrag#>
+SELECT ?verdict (COUNT(?claim) AS ?n) WHERE { ?claim a pr:Claim ; pr:verdict ?verdict . }
+GROUP BY ?verdict ORDER BY ?verdict

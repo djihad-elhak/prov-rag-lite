@@ -1,0 +1,17 @@
+# CPU pilot (ADR 0003): Qwen2.5-1.5B-Instruct, n=6, 20 dev + 60 eval items.
+name: cpu_pilot
+seed: 13
+contexts: data/interim/contexts/finqa_lite_v1_n6.jsonl
+generations: data/interim/generations/finqa_lite_v1_n6__Qwen2.5-1.5B-Instruct__v1.jsonl
+processed_dir: data/processed
+influence_dir: data/interim/influence
+model_config: configs/model_cpu.yaml
+verify_config: configs/verify.yaml
+injection:
+  per_answer: 2               # corrupted variants per correct answer (distinct error types)
+calibration:                  # grids searched on development data only
+  influence_thresholds: [-1.0, -0.5, 0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 5.0]
+  arithmetic_abs_factors: [1, 2, 5, 10, 20]
+bootstrap:
+  resamples: 1000             # cluster bootstrap over items
+output_dir: experiments/runs/cpu_pilot

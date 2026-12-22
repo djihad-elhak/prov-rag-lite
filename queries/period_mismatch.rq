@@ -1,0 +1,6 @@
+# Claims whose verifier verdict is invalid because of the period constraint.
+PREFIX pr: <http://example.org/provrag#>
+SELECT ?claim ?text WHERE {
+  ?claim a pr:Claim ; pr:violates "period" ; pr:text ?text .
+}
+ORDER BY ?claim

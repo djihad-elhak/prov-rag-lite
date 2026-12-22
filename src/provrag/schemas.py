@@ -247,3 +247,243 @@ class GenerationConfig:
     rescore: bool = True  # False: keep the decoder's log-probs, skip the score() pass
     num_threads: int | None = None  # CPU threads for torch; None = torch default
     offset: int = 0  # skip the first `offset` contexts of the split (to run in chunks)
+
+
+# --- M2: claims, quantities, support --------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Quantity:
+    """A number in a claim: (value, unit, scale, metric, entity, period) plus its role and span."""
+
+    value: float  # as written, without scale (177.3 for "$177.3 million")
+    raw: str  # the number string as written, e.g. "177.3"
+    unit: str | None  # "USD", "%" or None
+    scale: float  # 1, 1e3, 1e6, 1e9 from million/billion/thousand
+    metric: str | None
+    entity: str | None
+    period: str | None
+    role: str  # "stated" (asserted value), "operand" (calculation input), "constant", "result"
+    char_start: int  # span of `raw` in the response
+    char_end: int
+
+    @property
+    def decimals(self) -> int:
+        return len(self.raw.split(".")[1]) if "." in self.raw else 0
+
+
+@dataclass(frozen=True)
+class Calculation:
+    """An arithmetic expression written in a claim, e.g. '177.3 / 521.3 * 100 = 34.1%'."""
+
+    expression: str  # normalised, evaluable: '177.3/521.3*100'
+    computed: float  # value of the expression
+    result_raw: str  # result as written: '34.1'
+    result: float
+    result_is_percent: bool
+
+
+@dataclass(frozen=True)
+class Claim:
+    """An atomic claim: the answer text up to one group of citations (or an uncited sentence)."""
+
+    claim_id: str  # "<context_id>#c<index>"
+    context_id: str
+    item_id: str
+    index: int
+    text: str
+    char_start: int  # span of the claim text in the response (citation markers excluded)
+    char_end: int
+    citations: tuple[str, ...]
+    quantities: tuple[Quantity, ...]
+    calculations: tuple[Calculation, ...]
+
+    @property
+    def checkable(self) -> list[Quantity]:
+        """Values that a cited passage should contain: stated values and operands."""
+        return [q for q in self.quantities if q.role in ("stated", "operand")]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Claim:
+        d = dict(d)
+        d["citations"] = tuple(d["citations"])
+        d["quantities"] = tuple(Quantity(**q) for q in d["quantities"])
+        d["calculations"] = tuple(Calculation(**c) for c in d["calculations"])
+        return cls(**d)
+
+
+@dataclass(frozen=True)
+class SupportLink:
+    """Does one cited passage contain the claim's values? Stored on the prov:Usage in M4."""
+
+    claim_id: str
+    pid: str
+    supports: bool  # contains at least one checkable value of the claim
+    matched: tuple[str, ...]  # raw claim values found in the passage
+
+
+@dataclass(frozen=True)
+class ClaimSupport:
+    claim_id: str
+    status: str  # supported | partial | unsupported | uncited | no_values
+    links: tuple[SupportLink, ...]
+    missing: tuple[str, ...]  # checkable values found in no cited passage
+
+    @property
+    def flagged(self) -> bool:
+        """C1 citation-only: some value is not in any cited passage (or nothing is cited)."""
+        return self.status in ("partial", "unsupported", "uncited")
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> ClaimSupport:
+        return cls(
+            claim_id=d["claim_id"],
+            status=d["status"],
+            links=tuple(SupportLink(**x) for x in d["links"]),
+            missing=tuple(d["missing"]),
+        )
+
+
+# --- M3: influence --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ClaimInfluence:
+    """Leave-one-out influence of one passage on one claim (Delta_i; positive = passage helps)."""
+
+    claim_id: str
+    pid: str
+    cited: bool
+    delta_claim: float  # over the claim's tokens (citation markers excluded)
+    delta_value: float | None  # over the tokens of the claim's checkable numbers
+
+
+@dataclass(frozen=True)
+class SubstitutionResult:
+    """Change one number in a cited passage; how much less likely is the claim's value?"""
+
+    claim_id: str
+    pid: str
+    quantity_raw: str  # the claim's value
+    passage_raw: str  # the number string changed in the passage
+    replacement: str
+    delta_value: float  # log P(value | original) - log P(value | substituted)
+
+
+@dataclass(frozen=True)
+class InfluenceResult:
+    response_id: str  # context_id for model answers; "<context_id>#inj<k>" for injected ones
+    context_id: str
+    model: str
+    base_logprob: float
+    delta_response: dict[str, float]  # pid -> Delta over the whole response
+    influences: tuple[ClaimInfluence, ...]
+    substitutions: tuple[SubstitutionResult, ...]
+    forward_passes: int  # 1 base pass + one (partial, cache-reusing) pass per variant
+    seconds: float
+    git_commit: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> InfluenceResult:
+        d = dict(d)
+        d["influences"] = tuple(ClaimInfluence(**x) for x in d["influences"])
+        d["substitutions"] = tuple(SubstitutionResult(**x) for x in d["substitutions"])
+        return cls(**d)
+
+
+# --- M4: verification -----------------------------------------------------------------------
+
+CONSTRAINT_FAMILIES = ("unit_scale", "entity_metric", "period", "arithmetic", "coverage")
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """Constraint checker output for one claim."""
+
+    claim_id: str
+    verdict: str  # valid | invalid | abstain
+    checks: dict[str, str]  # family -> pass | fail | skip
+    details: tuple[str, ...]  # human-readable reasons for failures
+
+    @property
+    def violations(self) -> list[str]:
+        return [f for f, r in self.checks.items() if r == "fail" and f != "coverage"]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Verdict:
+        return cls(d["claim_id"], d["verdict"], dict(d["checks"]), tuple(d["details"]))
+
+
+@dataclass(frozen=True)
+class VerifyConfig:
+    """Read from configs/verify.yaml. Tolerances are calibrated on development data only."""
+
+    arithmetic_abs_factor: float = 1.0  # |y - f(v)| <= factor * 0.5 * 10^-d
+    arithmetic_rel_tol: float = 0.0  # or |y - f(v)| <= rel * |f(v)|
+    metric_min_overlap: int = 1  # shared content words between claim metric and evidence
+
+
+# --- M5: injected errors --------------------------------------------------------------------
+
+ERROR_TYPES = ("E1", "E2", "E3", "E4", "E5", "E6")
+ERROR_NAMES = {
+    "E1": "wrong value", "E2": "wrong period", "E3": "wrong scale/unit",
+    "E4": "wrong entity/metric", "E5": "wrong arithmetic", "E6": "swapped citation",
+}
+
+
+@dataclass(frozen=True)
+class Injection:
+    """A correct answer with one claim corrupted; the label is (error_type, target_index)."""
+
+    response_id: str  # "<context_id>#inj<k>"
+    context_id: str
+    item_id: str
+    split: str
+    error_type: str
+    target_index: int  # index of the corrupted claim in the re-extracted answer
+    original_response: str
+    response: str
+    description: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Injection:
+        return cls(**d)
+
+
+# --- M5-M6: evaluation ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ClaimRecord:
+    """One judged claim with every configuration's signal. label None = clean."""
+
+    record_id: str
+    item_id: str
+    split: str
+    label: str | None
+    text: str
+    cited: bool
+    support_status: str
+    min_delta_claim: float | None  # min over cited passages of Delta on claim tokens
+    min_delta_value: float | None  # same on value tokens (None if no checkable value)
+    verdict: str
+    violations: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)

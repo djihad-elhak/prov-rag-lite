@@ -1,0 +1,7 @@
+# M3 influence scoring on CPU (ADR 0003). Model settings come from model_config.
+model_config: configs/model_cpu.yaml
+contexts: data/interim/contexts/finqa_lite_v1_n6.jsonl
+generations: data/interim/generations/finqa_lite_v1_n6__Qwen2.5-1.5B-Instruct__v1.jsonl
+processed_dir: data/processed          # claims and support from scripts/extract_support.py
+output_dir: data/interim/influence
+substitution: true

@@ -43,15 +43,20 @@ def format_user_turn(passages: list[tuple[str, str]], question: str) -> str:
 
 
 def build_messages(
-    ctx: Context, version: str = "v1", exclude: frozenset[str] = frozenset()
+    ctx: Context,
+    version: str = "v1",
+    exclude: frozenset[str] = frozenset(),
+    replace: dict[str, str] | None = None,
 ) -> list[dict[str, str]]:
-    """Chat messages for a context. `exclude` drops passages by pid (used by leave-one-out in M3);
-    the remaining passages keep their original ids so the response's citations stay valid.
+    """Chat messages for a context. `exclude` drops passages by pid (leave-one-out, M3); the
+    remaining passages keep their original ids so the response's citations stay valid.
+    `replace` swaps a passage's text by pid (substitution test, M3).
     """
+    replace = replace or {}
     if version != "v1":
         raise ValueError(f"unknown prompt version {version!r}; known: {PROMPT_VERSIONS}")
     demo = [(f"P{i}", t) for i, t in enumerate(DEMO_PASSAGES_V1, start=1)]
-    passages = [(p.pid, p.text) for p in ctx.passages if p.pid not in exclude]
+    passages = [(p.pid, replace.get(p.pid, p.text)) for p in ctx.passages if p.pid not in exclude]
     return [
         {"role": "system", "content": SYSTEM_V1},
         {"role": "user", "content": format_user_turn(demo, DEMO_QUESTION_V1)},

@@ -1,0 +1,5 @@
+# M4 verifier. Placeholders: run_experiment.py calibrates arithmetic_abs_factor on development
+# data only and records the chosen value in the run folder.
+arithmetic_abs_factor: 1.0
+arithmetic_rel_tol: 0.0
+metric_min_overlap: 1

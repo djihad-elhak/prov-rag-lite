@@ -1,0 +1,44 @@
+# PROV-RAG-Lite vocabulary: a minimal extension of PROV-O (prefix pr:).
+@prefix pr:   <http://example.org/provrag#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+<http://example.org/provrag> a owl:Ontology ;
+    rdfs:comment "Provenance of numeric claims in RAG answers: support, influence, validity." .
+
+# Classes
+pr:Passage      a owl:Class ; rdfs:subClassOf prov:Entity ;   rdfs:comment "A context passage: report sentence or verbalised table row." .
+pr:Answer       a owl:Class ; rdfs:subClassOf prov:Entity ;   rdfs:comment "A generated answer." .
+pr:Claim        a owl:Class ; rdfs:subClassOf prov:Entity ;   rdfs:comment "An atomic claim of an answer." .
+pr:Quantity     a owl:Class ;                                 rdfs:comment "Tuple (value, unit, scale, metric, entity, period) of a claim." .
+pr:Generation   a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:comment "Model run producing an answer." .
+pr:Verification a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:comment "Constraint checker run." .
+
+# Usage qualifiers (on prov:Usage, linked from a claim by prov:qualifiedUsage)
+pr:supports   a owl:DatatypeProperty ; rdfs:domain prov:Usage ; rdfs:range xsd:boolean ; rdfs:comment "The passage contains a value of the claim." .
+pr:influence  a owl:DatatypeProperty ; rdfs:domain prov:Usage ; rdfs:range xsd:double  ; rdfs:comment "Leave-one-out Delta on the claim tokens (nats)." .
+pr:valueInfluence a owl:DatatypeProperty ; rdfs:domain prov:Usage ; rdfs:range xsd:double ; rdfs:comment "Leave-one-out Delta on the claim's number tokens." .
+pr:substitutionDelta a owl:DatatypeProperty ; rdfs:domain prov:Usage ; rdfs:range xsd:double ; rdfs:comment "Drop in log P of the value when the number in the passage is changed." .
+pr:cited      a owl:DatatypeProperty ; rdfs:domain prov:Usage ; rdfs:range xsd:boolean ; rdfs:comment "The claim cites the passage." .
+
+# Claim and passage properties
+pr:text       a owl:DatatypeProperty ; rdfs:range xsd:string .
+pr:isGold     a owl:DatatypeProperty ; rdfs:domain pr:Passage ; rdfs:range xsd:boolean .
+pr:sourceKey  a owl:DatatypeProperty ; rdfs:domain pr:Passage ; rdfs:range xsd:string .
+pr:pid        a owl:DatatypeProperty ; rdfs:domain pr:Passage ; rdfs:range xsd:string .
+pr:hasClaim   a owl:ObjectProperty ; rdfs:domain pr:Answer ; rdfs:range pr:Claim .
+pr:hasQuantity a owl:ObjectProperty ; rdfs:domain pr:Claim ; rdfs:range pr:Quantity .
+pr:supportStatus a owl:DatatypeProperty ; rdfs:domain pr:Claim ; rdfs:range xsd:string .
+pr:verdict    a owl:DatatypeProperty ; rdfs:domain pr:Claim ; rdfs:range xsd:string ; rdfs:comment "valid, invalid or abstain." .
+pr:violates   a owl:DatatypeProperty ; rdfs:domain pr:Claim ; rdfs:range xsd:string ; rdfs:comment "Name of a violated constraint family." .
+
+# Quantity properties
+pr:value  a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:double .
+pr:unit   a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:string .
+pr:scale  a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:double .
+pr:metric a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:string .
+pr:entity a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:string .
+pr:period a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:string .
+pr:role   a owl:DatatypeProperty ; rdfs:domain pr:Quantity ; rdfs:range xsd:string .

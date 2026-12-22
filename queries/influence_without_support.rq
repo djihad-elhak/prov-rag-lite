@@ -1,0 +1,9 @@
+# Cited passages with high influence on a claim but not containing its values.
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX pr:   <http://example.org/provrag#>
+SELECT ?claim ?passage ?delta WHERE {
+  ?claim a pr:Claim ; prov:qualifiedUsage ?u .
+  ?u prov:entity ?passage ; pr:cited true ; pr:supports false ; pr:influence ?delta .
+  FILTER (?delta >= {threshold})
+}
+ORDER BY ?claim ?passage
