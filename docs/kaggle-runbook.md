@@ -1,11 +1,25 @@
 # Kaggle runbook (GPU stages)
 
-1. Push the repository to GitHub (or upload it as a Kaggle dataset).
-2. New Kaggle notebook, accelerator GPU, internet on if you need to download weights.
-3. Clone or attach the repo, then `pip install -e ".[model]"`.
-4. Put FinQA `dev.json` and `test.json` in `data/raw/` (clone https://github.com/czyssrs/FinQA at commit 0f16e28... and copy `dataset/`).
-5. Run the stage script with its config, e.g. `python scripts/generate.py --config configs/model.yaml`.
-6. Download the outputs (`data/interim/...`) and put them in the same folder locally.
+## One-time setup
+1. Locally, from the repo root, with everything committed:
+   `python scripts/build_contexts.py` then `python scripts/make_kaggle_bundle.py` -> `dist/provrag_bundle.zip`
+   (code, configs, subset, contexts and a BUNDLE_COMMIT file; no raw FinQA needed on Kaggle).
+2. kaggle.com -> Datasets -> New dataset -> upload `provrag_bundle.zip` (private). Kaggle unzips it.
+   For a new bundle later: open the dataset -> New version -> upload the new zip.
 
-Rules: scripts must be resumable and cache forward passes; write outputs as JSONL; log model name, seed, commit.
-Details depend on the stage scripts, which do not exist yet; update this file in M1.
+## M1 generation
+1. Create a notebook from `notebooks/01-kaggle-m1-generate.ipynb` (File -> Import notebook).
+2. Settings: Accelerator **GPU T4 x2**, Internet **on** (model download from Hugging Face). Add the dataset as input.
+3. Run all. Generation is resumable: after a disconnect, re-run from cell 1; finished answers are skipped.
+4. Download `/kaggle/working/generations.zip` (Output panel) and unzip it into the repository root locally,
+   so files land in `data/interim/generations/`.
+5. Locally: `python scripts/review_generations.py --contexts data/interim/contexts/finqa_lite_v1_n6.jsonl --generations data/interim/generations/finqa_lite_v1_n6__Qwen3-4B-Instruct-2507__v1.jsonl`
+   writes a `.review.md` report next to the file for hand inspection.
+
+## Troubleshooting
+- `FloatingPointError: non-finite log-probabilities`: float16 overflow. Set `dtype: float32` in `configs/model.yaml`
+  (4B in float32 is about 16 GB: too much for one T4; switch to Phi-4-mini-instruct or Qwen2.5-1.5B per ADR 0001).
+- Out of memory: lower `max_new_tokens` or use the smaller fallback model.
+- Model download fails: check that Internet is on in the notebook settings.
+
+Rules: scripts are resumable and append JSONL; each record carries model name, seed and git commit.

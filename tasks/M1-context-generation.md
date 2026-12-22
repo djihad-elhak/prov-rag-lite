@@ -16,9 +16,9 @@ Contexts in `data/interim/`; generation module; first answers with citations.
 4. Run on a handful of examples and inspect by hand.
 
 ## Acceptance criteria
-- [ ] Context builder deterministic
-- [ ] Answers parse into claims with citations on a sample
-- [ ] ADRs written
+- [x] Context builder deterministic (byte-identical rebuild; n6 contained in n8; 240 x 2 contexts in `data/interim/contexts/`)
+- [ ] Answers parse into claims with citations on a sample (code ready and smoke-tested on CPU; waiting for the Kaggle run of `configs/model.yaml` on 10 dev items x 2 sizes)
+- [x] ADRs written (0001 proposed until the Kaggle run, 0002 accepted)
 
 ## Out of scope
 Extraction, influence.

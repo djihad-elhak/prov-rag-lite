@@ -1,0 +1,21 @@
+# M1 generation on Kaggle GPU (T4 16 GB: use float16; T4 has no fast bfloat16).
+# Model choice: see docs/decisions/0001-model-choice.md (status: proposed).
+model:
+  name: Qwen/Qwen3-4B-Instruct-2507
+  revision: null            # pin to a commit hash once ADR 0001 is accepted
+  dtype: float16
+  device: auto
+  chat_template_kwargs: {}
+decoding:
+  do_sample: false          # greedy only
+  max_new_tokens: 256
+prompt:
+  version: v1
+run:
+  seed: 13
+  contexts:
+    - data/interim/contexts/finqa_lite_v1_n6.jsonl
+    - data/interim/contexts/finqa_lite_v1_n8.jsonl
+  split: dev                # M1 inspects development items only
+  limit: 10                 # first 10 dev items per context size
+  output_dir: data/interim/generations

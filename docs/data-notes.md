@@ -17,7 +17,8 @@ Top level: `pre_text`, `post_text`, `filename`, `table_ori`, `table`, `qa`, `id`
 ## gold_inds
 A dict mapping a fact key to the fact text, e.g. `{"text_15": "...", "table_2": "..."}`.
 - `text_N`: the N-th sentence of the text (pre_text then post_text, one flat index space, as I read it from examples). Checked in code by `provrag.data.loader.check_text_index`; `python scripts/inspect_finqa.py --stats` prints the match rate per split. **Confirmed 2026-12-21:** dev 442/442, test 585/585, train 3179/3180 (the one miss is the `text_-1` key below); no mismatches.
-- `table_N`: row N of `table`, **verbalised** as a sentence ("the granted of number of shares ( in thousands ) is 607 ; ...").
+- `table_N`: row N of `table`, **verbalised** as a sentence ("the granted of number of shares ( in thousands ) is 607 ; ..."). Template, verified on all 9901 table gold facts of train/dev/test (identical up to whitespace): `<header[0]> the <row[0]> of <header[j]> is <row[j]> ;` for each column j >= 1, header[0] prefix omitted when empty. Differences are only tokenised punctuation (`31 ,` vs `31,` in `table`).
+- `table_0` (the header row) is itself a gold fact for 4 dev and 13 test items (3 in the evaluation subset): PDF extraction put a data row in the header position.
 - One oddity: key `text_-N` occurs once in train (`RE/2010/page_120.pdf-2`); skip such items.
 - Fact keys in train: 7512 `table_N`, 3179 `text_N` (plus the one `text_-1`). Dev: 1071 table, 442 text. Test: 1318 table, 585 text.
 
@@ -41,7 +42,13 @@ Rule: 1-2 operations, all among add/subtract/multiply/divide; every numeric prog
 - Drawn: 40 development items (from dev.json), 200 evaluation items (from test.json). No overlap.
 - Evaluation items are dominated by `divide` (71), `subtract-divide` (55), `subtract` (28); rare signatures have only 1-3 items, so per-signature results will be noisy.
 
+## Contexts built in M1 (`configs/context.yaml`)
+- 240 items x n in {6, 8}. All n=6 contexts have 6 passages; 2 reports (BKNG/2016/page_33.pdf-2, FIS/2016/page_31.pdf-1) have only 7 usable passages, so their n=8 context has 7.
+- Gold facts per item: 1 (110), 2 (108), 3 (14), 4 (6), 5 (1), 6 (1).
+- In 194 of 240 n=6 contexts at least one distractor shares a number string with a gold passage (often a year): support checks must use more than the bare number.
+
 ## Caveats
+- PDF artefacts: the string `2014` often stands for an em dash (U+2014) in tables (294 of 17218 test table cells are exactly `2014`), and `2019s` for a right quote + s (U+2019). A support or verifier check that matches "2014" as a value or year will be fooled; handle this in M2.
 - The eligibility check is a text heuristic on numbers; a few items may still need manual review in M1.
 - Percentage answers: some programs compute a ratio that the question reports as a percent; the tolerance and scale handling in the verifier must account for this.
 - Items are drawn from dev/test of FinQA, which were never used to tune anything here.

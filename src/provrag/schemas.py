@@ -1,11 +1,13 @@
 """Shared typed records passed between pipeline stages.
 
-M0 defines the FinQA example, the subset records and the subset configuration.
-Passage, Claim, Quantity, Usage and Verdict are added in M1-M4 when first needed.
+M0: FinQA example, subset records, subset configuration.
+M1: Passage, Context, Generation, CitedSentence, ParsedAnswer.
+Claim, Quantity, Usage and Verdict are added in M2-M4 when first needed.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -84,3 +86,158 @@ class SubsetConfig:
     min_ops: int
     max_ops: int
     selection_rule: str
+
+
+# --- M1: controlled context ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Passage:
+    """One numbered passage of a controlled context: a report sentence or a verbalised table row."""
+
+    pid: str  # "P1".."Pn", in presentation order
+    source_key: str  # FinQA fact key, e.g. "text_3" or "table_2"
+    kind: str  # "text" or "table"
+    text: str
+    is_gold: bool
+
+
+@dataclass(frozen=True)
+class Context:
+    """Gold facts plus distractors from the same report, shown to the model as P1..Pn."""
+
+    item_id: str
+    split: str  # "dev" or "eval"
+    n: int  # requested size; len(passages) can be smaller if the report is short
+    question: str
+    passages: tuple[Passage, ...]
+    gold_program: str
+    gold_answer: float | str | None
+    strategy: str  # distractor strategy used
+
+    @property
+    def context_id(self) -> str:
+        return f"{self.item_id}#n{self.n}"
+
+    @property
+    def gold_pids(self) -> list[str]:
+        return [p.pid for p in self.passages if p.is_gold]
+
+    def passage(self, pid: str) -> Passage:
+        for p in self.passages:
+            if p.pid == pid:
+                return p
+        raise KeyError(pid)
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        d["context_id"] = self.context_id
+        return d
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Context:
+        return cls(
+            item_id=d["item_id"],
+            split=d["split"],
+            n=int(d["n"]),
+            question=d["question"],
+            passages=tuple(Passage(**p) for p in d["passages"]),
+            gold_program=d["gold_program"],
+            gold_answer=d["gold_answer"],
+            strategy=d["strategy"],
+        )
+
+
+# --- M1: generation -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Generation:
+    """One model answer for one context, with log-probabilities of the response tokens."""
+
+    context_id: str
+    item_id: str
+    n: int
+    context_hash: str
+    model: str
+    prompt_version: str
+    decoding: dict[str, Any]
+    response: str
+    response_tokens: tuple[str, ...]  # response re-tokenised for scoring
+    token_logprobs: tuple[float, ...]  # log P(token | prompt, previous tokens)
+    response_logprob: float  # sum of token_logprobs
+    generation_logprob: float | None  # same quantity from the decoder, as a sanity check
+    n_prompt_tokens: int
+    seconds: float
+    seed: int
+    git_commit: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Generation:
+        d = dict(d)
+        d["response_tokens"] = tuple(d["response_tokens"])
+        d["token_logprobs"] = tuple(d["token_logprobs"])
+        return cls(**d)
+
+
+@dataclass(frozen=True)
+class CitedSentence:
+    """A sentence of the answer with the passage ids it cites; offsets index the raw response."""
+
+    index: int
+    text: str  # sentence without citation markers
+    citations: tuple[str, ...]
+    char_start: int
+    char_end: int
+
+
+@dataclass(frozen=True)
+class ParsedAnswer:
+    sentences: tuple[CitedSentence, ...]
+    final_answer: str | None
+    final_value: float | None
+    unknown_citations: tuple[str, ...]  # cited ids that are not in the context
+
+    @property
+    def cited_sentences(self) -> list[CitedSentence]:
+        return [s for s in self.sentences if s.citations]
+
+    @property
+    def all_citations(self) -> set[str]:
+        return {c for s in self.sentences for c in s.citations}
+
+
+# --- M1: configuration ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ContextConfig:
+    """Read from configs/context.yaml."""
+
+    data_config: str
+    seed: int
+    n_values: tuple[int, ...]
+    strategy: str
+    min_tokens: int
+    output_dir: str
+
+
+@dataclass(frozen=True)
+class GenerationConfig:
+    """Read from configs/model*.yaml."""
+
+    model_name: str
+    revision: str | None
+    dtype: str  # float16 | bfloat16 | float32
+    device: str  # auto | cuda | cpu
+    chat_template_kwargs: dict[str, Any]
+    max_new_tokens: int
+    prompt_version: str
+    seed: int
+    contexts: tuple[str, ...]  # context JSONL files to answer
+    split: str  # dev | eval | all
+    limit: int | None  # first k contexts per file (in subset order), None for all
+    output_dir: str

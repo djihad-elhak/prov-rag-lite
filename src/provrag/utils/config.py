@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from provrag.schemas import SubsetConfig
+from provrag.schemas import ContextConfig, GenerationConfig, SubsetConfig
 
 
 def load_yaml(path: str | Path) -> dict[str, Any]:
@@ -35,4 +35,38 @@ def load_subset_config(path: str | Path) -> SubsetConfig:
         min_ops=int(sub["min_ops"]),
         max_ops=int(sub["max_ops"]),
         selection_rule=sub["selection_rule"],
+    )
+
+
+def load_context_config(path: str | Path) -> ContextConfig:
+    d = load_yaml(path)
+    return ContextConfig(
+        data_config=d["data_config"],
+        seed=int(d["seed"]),
+        n_values=tuple(int(n) for n in d["n_values"]),
+        strategy=d["strategy"],
+        min_tokens=int(d["min_tokens"]),
+        output_dir=d["output_dir"],
+    )
+
+
+def load_generation_config(path: str | Path) -> GenerationConfig:
+    d = load_yaml(path)
+    m, dec, run = d["model"], d["decoding"], d["run"]
+    if dec.get("do_sample", False):
+        raise ValueError("only greedy decoding (do_sample: false) is supported")
+    limit = run.get("limit")
+    return GenerationConfig(
+        model_name=m["name"],
+        revision=m.get("revision"),
+        dtype=m.get("dtype", "float16"),
+        device=m.get("device", "auto"),
+        chat_template_kwargs=dict(m.get("chat_template_kwargs") or {}),
+        max_new_tokens=int(dec["max_new_tokens"]),
+        prompt_version=d["prompt"]["version"],
+        seed=int(run["seed"]),
+        contexts=tuple(run["contexts"]),
+        split=run.get("split", "all"),
+        limit=None if limit is None else int(limit),
+        output_dir=run["output_dir"],
     )

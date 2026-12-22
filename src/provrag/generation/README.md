@@ -4,6 +4,6 @@ Prompt the model and obtain answers with passage-id citations, plus log-probabil
 
 Milestone: M1
 
-Planned modules: `prompts.py`, `model.py`
+Modules: `prompts.py` (versioned prompts, leave-one-out exclusion), `model.py` (HF model: greedy generation, `score()`), `runner.py` (resumable runs), `parse.py` (sentences + citations + final answer), `review.py` (inspection summary/report).
 
 Rules: typed inputs/outputs from `schemas.py`, config from `configs/`, tests in `tests/unit/generation/`.

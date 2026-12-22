@@ -1,0 +1,7 @@
+# M1: controlled contexts. Paths are relative to the repository root.
+data_config: configs/data.yaml     # FinQA location and subset file
+seed: 13
+n_values: [6, 8]
+strategy: overlap                  # overlap (hard distractors, most shared question words) | random
+min_tokens: 4                      # skip distractor sentences shorter than this (e.g. "( 1 )")
+output_dir: data/interim/contexts  # writes <subset>_n<N>.jsonl
