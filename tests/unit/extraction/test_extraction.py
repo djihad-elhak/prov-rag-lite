@@ -131,6 +131,18 @@ def test_dates_and_trailing_commas():
     assert [q.value for q in qs] == [1200.0, 35.0, 4000000.5]
 
 
+@pytest.mark.parametrize("text, metric", [
+    ("The total of 2008 is $13777", "total"),
+    ("The Henry Hub Natural Gas (dollars per mcf) of 2009 is $3.99",
+     "henry hub natural gas dollars per mcf"),
+    ("European industrial packaging net sales for 2007 were $1.1 billion",
+     "european industrial packaging net sales"),
+])
+def test_metric_spans_years_and_parentheses(text, metric):
+    (q,) = extract_quantities(text, 0)[0]
+    assert q.metric == metric
+
+
 def test_metric_strips_function_words():
     t = "while the total of all contractual obligations is $521.3 million"
     assert metric_before(t, t.index("$")) == "total of all contractual obligations"

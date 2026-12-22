@@ -41,8 +41,9 @@ EXPR_CHARS = set("0123456789.,$()+-*/×÷% \t")
 OPERATOR_RE = re.compile(r"\d[\s)%]*[+\-*/×÷][\s($]*-?\d")
 RESULT_RE = re.compile(r"\s*\$?\s*(?P<neg>-)?\s*\$?\s*(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<pct>%)?")
 
-CLAUSE_BREAK_RE = re.compile(r"[,;:()]|\b(?:and|while|whereas|but|compared with|compared to|versus|vs)\b",
-                             re.IGNORECASE)
+CLAUSE_BREAK_RE = re.compile(
+    r"[,;:]|\b(?:and|while|whereas|but|compared with|compared to|versus|vs)\b", re.IGNORECASE
+)
 LEADING_WORDS = {
     "the", "a", "an", "while", "and", "whereas", "but", "which", "that", "we", "our", "its",
     "their", "so", "thus", "therefore", "then", "also", "this", "these", "in", "at", "as", "of",
@@ -51,7 +52,7 @@ LEADING_WORDS = {
 }
 TRAILING_WORDS = {
     "is", "was", "were", "are", "be", "been", "being", "totaling", "totalling", "totaled",
-    "totalled", "total", "of", "at", "to", "from", "by", "approximately", "about", "around",
+    "totalled", "of", "at", "to", "from", "by", "approximately", "about", "around",
     "roughly", "nearly", "almost", "amounted", "amounts", "amount", "reached", "equals", "equal",
     "equaled", "stood", "increased", "decreased", "rose", "fell", "grew", "declined", "in", "for",
     "had", "has", "have", "with", "outstanding", "recorded", "reported", "an", "a",
@@ -158,7 +159,7 @@ def metric_before(text: str, pos: int) -> str | None:
     """Noun phrase before position `pos` in the same clause, lower-cased; None if empty."""
     left = text[:pos]
     breaks = [m.end() for m in CLAUSE_BREAK_RE.finditer(left)]
-    nums = [m.end() for m in NUM_RE.finditer(left)]
+    nums = [m.end() for m in NUM_RE.finditer(left) if not is_year(m)]  # years stay in the phrase
     start = max(breaks + nums + [0])
     words = re.findall(r"[a-z][a-z\-&']*", left[start:].lower())
     while words and words[0] in LEADING_WORDS:

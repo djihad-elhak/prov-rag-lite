@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 from provrag.evaluation.experiment import run_experiment
+from provrag.evaluation.report import write_report_assets
 from provrag.generation.model import TokenScores
 from provrag.influence.loo import compute_influence
 from provrag.influence.pipeline import influence_path, run_influence
@@ -105,3 +106,8 @@ def test_toy_pipeline(tmp_path):
     for f in ("metrics.json", "calibration.json", "predictions.jsonl", "config.yaml"):
         assert (run_dir / f).exists()
     assert json.loads((run_dir / "calibration.json").read_text())["dev_records"] > 0
+
+    written = write_report_assets(run_dir, tmp_path / "report")  # M6
+    for key in ("detection", "recall_by_type", "rq1", "cost", "fig_recall", "fig_influence"):
+        assert written[key].exists() and written[key].stat().st_size > 0
+    assert "C4 hybrid" in (run_dir / "tables.md").read_text(encoding="utf-8")

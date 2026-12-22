@@ -161,6 +161,8 @@ def run_experiment(config_path: str | Path) -> dict[str, Any]:
             groups.setdefault(g, []).append(i.delta_claim)
     diagnostics = {g: {"n": len(v), "mean": statistics.fmean(v), "median": statistics.median(v)}
                    for g, v in sorted(groups.items())}
+    write_jsonl(out / "influence_deltas.jsonl",
+                ({"group": g, "delta_claim": d} for g, v in sorted(groups.items()) for d in v))
 
     # --- cost (RQ3) ------------------------------------------------------------------------
     eval_infl = [r for r in influences if contexts[r.context_id].split == "eval"]
