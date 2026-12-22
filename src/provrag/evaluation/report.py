@@ -143,7 +143,7 @@ def figure_influence(run_dir: Path, path: Path) -> None:
     data = [[r["delta_claim"] for r in rows if r["group"] == g] for g in order]
     keep = [(g, d) for g, d in zip(order, data) if d][::-1]  # first group drawn at the top
     fig, ax = plt.subplots(figsize=(7.5, 2.6), dpi=200)
-    ax.boxplot([d for _, d in keep], vert=False, widths=0.5, showfliers=True,
+    ax.boxplot([d for _, d in keep], orientation="horizontal", widths=0.5, showfliers=True,
                patch_artist=True,
                boxprops={"facecolor": "#d6e6f9", "edgecolor": "#257de0", "linewidth": 1},
                medianprops={"color": "#257de0", "linewidth": 2},
