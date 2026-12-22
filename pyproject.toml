@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "provrag"
+version = "0.0.1"
+description = "PROV-RAG-Lite: provenance and numeric verification of RAG answers"
+requires-python = ">=3.11"
+dependencies = [
+  "rdflib",
+  "pyyaml",
+  "pandas",
+  "numpy",
+  "pydantic",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+model = ["torch", "transformers", "context_cite"]
+dev = ["pytest", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

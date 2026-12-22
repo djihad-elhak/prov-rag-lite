@@ -1,0 +1,17 @@
+# M0: FinQA source and subset selection. Paths are relative to the repository root.
+finqa:
+  dir: data/raw
+  commit: 0f16e2867befa6840783e58be38c9efb9229d742
+  development_file: dev.json
+  evaluation_file: test.json
+
+subset:
+  name: finqa_lite_v1
+  path: data/subsets/finqa_lite_v1.json
+  seed: 13
+  n_development: 40
+  n_evaluation: 200
+  allowed_ops: [add, subtract, multiply, divide]
+  min_ops: 1
+  max_ops: 2
+  selection_rule: "1-2 operations among add/subtract/multiply/divide; every numeric program argument (or its x100 / x0.01 form) appears in the text of gold_inds; stratified by program signature"

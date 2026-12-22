@@ -1,0 +1,1458 @@
+{
+ "name": "finqa_lite_v1",
+ "seed": 13,
+ "finqa_commit": "0f16e2867befa6840783e58be38c9efb9229d742",
+ "selection_rule": "1-2 operations among add/subtract/multiply/divide; every numeric program argument (or its x100 / x0.01 form) appears in the text of gold_inds; stratified by program signature",
+ "development": {
+  "source": "FinQA dev.json",
+  "n": 40,
+  "ids": [
+   {
+    "id": "AOS/2004/page_11.pdf-2",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "SWKS/2006/page_81.pdf-1",
+    "split": "dev",
+    "program_signature": "multiply-add",
+    "n_gold_facts": 4
+   },
+   {
+    "id": "LMT/2005/page_40.pdf-4",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "LMT/2010/page_42.pdf-1",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "CME/2012/page_70.pdf-4",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HIG/2008/page_318.pdf-3",
+    "split": "dev",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "IP/2007/page_31.pdf-1",
+    "split": "dev",
+    "program_signature": "multiply-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "DRE/2009/page_72.pdf-1",
+    "split": "dev",
+    "program_signature": "multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MRO/2009/page_56.pdf-2",
+    "split": "dev",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AES/2017/page_157.pdf-3",
+    "split": "dev",
+    "program_signature": "subtract-multiply",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MRO/2009/page_139.pdf-4",
+    "split": "dev",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "LLY/2018/page_63.pdf-1",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AES/2016/page_185.pdf-1",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AOS/2004/page_11.pdf-1",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "L/2015/page_59.pdf-4",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "BLK/2012/page_37.pdf-3",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "NWS/2016/page_61.pdf-1",
+    "split": "dev",
+    "program_signature": "divide-add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "APD/2019/page_48.pdf-2",
+    "split": "dev",
+    "program_signature": "subtract-subtract",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "CME/2017/page_97.pdf-4",
+    "split": "dev",
+    "program_signature": "multiply-multiply",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "UNP/2009/page_65.pdf-1",
+    "split": "dev",
+    "program_signature": "divide-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "BLK/2013/page_124.pdf-2",
+    "split": "dev",
+    "program_signature": "add-add",
+    "n_gold_facts": 4
+   },
+   {
+    "id": "SYY/2019/page_9.pdf-1",
+    "split": "dev",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ABMD/2004/page_26.pdf-3",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "LMT/2006/page_37.pdf-1",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "CB/2010/page_88.pdf-1",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "JPM/2008/page_85.pdf-2",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "STT/2008/page_83.pdf-2",
+    "split": "dev",
+    "program_signature": "add-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETR/2008/page_355.pdf-4",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "BLK/2012/page_37.pdf-4",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "APD/2018/page_59.pdf-2",
+    "split": "dev",
+    "program_signature": "divide-subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ETR/2017/page_26.pdf-4",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "VTR/2007/page_47.pdf-2",
+    "split": "dev",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETFC/2013/page_26.pdf-2",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "DVN/2007/page_58.pdf-3",
+    "split": "dev",
+    "program_signature": "divide-multiply",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "AON/2014/page_47.pdf-3",
+    "split": "dev",
+    "program_signature": "multiply-subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "GIS/2019/page_37.pdf-2",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "PNC/2011/page_78.pdf-4",
+    "split": "dev",
+    "program_signature": "add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "SLB/2012/page_44.pdf-1",
+    "split": "dev",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AES/2016/page_185.pdf-3",
+    "split": "dev",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "JPM/2005/page_37.pdf-1",
+    "split": "dev",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   }
+  ]
+ },
+ "evaluation": {
+  "source": "FinQA test.json",
+  "n": 200,
+  "ids": [
+   {
+    "id": "JPM/2010/page_281.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "UPS/2007/page_49.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "UNP/2009/page_42.pdf-1",
+    "split": "eval",
+    "program_signature": "divide-multiply",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GPN/2018/page_94.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2003/page_102.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ILMN/2003/page_58.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GIS/2019/page_68.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ILMN/2008/page_82.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "CME/2010/page_123.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "BKNG/2016/page_33.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "BLK/2017/page_121.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AMT/2012/page_118.pdf-1",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "STT/2011/page_69.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MRO/2006/page_93.pdf-4",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "IPG/2017/page_92.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2012/page_118.pdf-3",
+    "split": "eval",
+    "program_signature": "divide-divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "GS/2018/page_78.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "JPM/2018/page_90.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract-multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HII/2015/page_121.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "BLL/2011/page_32.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DVN/2012/page_77.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HUM/2017/page_118.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "NCLH/2018/page_97.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "VRTX/2006/page_111.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MRO/2003/page_84.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2003/page_27.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MRO/2013/page_39.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ZBH/2008/page_57.pdf-3",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MRO/2004/page_46.pdf-2",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "DISH/2011/page_122.pdf-4",
+    "split": "eval",
+    "program_signature": "multiply-add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "FIS/2016/page_31.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AON/2007/page_175.pdf-2",
+    "split": "eval",
+    "program_signature": "add-add",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "ETR/2004/page_239.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "FIS/2016/page_45.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "RSG/2018/page_94.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 4
+   },
+   {
+    "id": "UNP/2011/page_33.pdf-1",
+    "split": "eval",
+    "program_signature": "divide-add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "PNC/2012/page_65.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "NCLH/2018/page_64.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "C/2008/page_22.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "APD/2018/page_30.pdf-2",
+    "split": "eval",
+    "program_signature": "divide-subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "UNP/2006/page_15.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GS/2015/page_171.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MSI/2007/page_70.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETR/2008/page_298.pdf-2",
+    "split": "eval",
+    "program_signature": "add-add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "NWS/2019/page_116.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2003/page_102.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AAPL/2003/page_48.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "C/2009/page_45.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "PKG/2002/page_52.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "JPM/2012/page_140.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ETR/2016/page_150.pdf-2",
+    "split": "eval",
+    "program_signature": "add-subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "CME/2010/page_123.pdf-5",
+    "split": "eval",
+    "program_signature": "multiply-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "HOLX/2008/page_143.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "LMT/2015/page_89.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HOLX/2007/page_93.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETR/2013/page_21.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "EOG/2018/page_75.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "D/2002/page_87.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "LKQ/2016/page_87.pdf-3",
+    "split": "eval",
+    "program_signature": "add-add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "V/2010/page_28.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "CDNS/2015/page_30.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AON/2007/page_188.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "BLK/2012/page_33.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MAS/2017/page_27.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "HIG/2011/page_53.pdf-3",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "UNP/2011/page_33.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ABMD/2008/page_86.pdf-4",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AES/2002/page_128.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "JKHY/2017/page_26.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AES/2001/page_33.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MAS/2012/page_26.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "STT/2011/page_69.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "NWS/2019/page_116.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ANSS/2012/page_93.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ANSS/2012/page_93.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2012/page_144.pdf-2",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ECL/2016/page_52.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 4
+   },
+   {
+    "id": "DVN/2014/page_87.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "JPM/2018/page_90.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "BLK/2017/page_121.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "MMM/2007/page_23.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AMT/2007/page_127.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "FIS/2010/page_70.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "LMT/2015/page_89.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MRK/2013/page_3.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "LMT/2012/page_73.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "JPM/2009/page_175.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETR/2017/page_143.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "SNA/2007/page_29.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 4
+   },
+   {
+    "id": "UNP/2009/page_42.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AES/2010/page_227.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "STT/2009/page_25.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "VRTX/2006/page_111.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ILMN/2008/page_86.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2008/page_107.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DG/2007/page_67.pdf-2",
+    "split": "eval",
+    "program_signature": "add-add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "RSG/2010/page_98.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "BDX/2018/page_106.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "TFX/2017/page_78.pdf-2",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2012/page_50.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ECL/2016/page_52.pdf-1",
+    "split": "eval",
+    "program_signature": "divide-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "PPG/2012/page_29.pdf-1",
+    "split": "eval",
+    "program_signature": "add-add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "WRK/2018/page_107.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "BLL/2010/page_37.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "GRMN/2008/page_85.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "KHC/2018/page_132.pdf-2",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 4
+   },
+   {
+    "id": "CDNS/2018/page_66.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GS/2018/page_78.pdf-3",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "GS/2014/page_74.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "UNP/2009/page_35.pdf-1",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AAL/2013/page_172.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETR/2008/page_442.pdf-1",
+    "split": "eval",
+    "program_signature": "add-add",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "CB/2008/page_229.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "IP/2006/page_38.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "DVN/2018/page_35.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DISCA/2014/page_64.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AMT/2014/page_160.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DG/2005/page_44.pdf-3",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "C/2009/page_63.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "VRTX/2006/page_111.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 5
+   },
+   {
+    "id": "SNA/2013/page_84.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ETFC/2018/page_153.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "WRK/2018/page_107.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "SLB/2012/page_56.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "CMCSA/2015/page_112.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ZBH/2008/page_57.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "CDNS/2015/page_30.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HIG/2004/page_140.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "PNC/2015/page_93.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "C/2015/page_96.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AWK/2017/page_148.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "C/2018/page_175.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AON/2015/page_96.pdf-4",
+    "split": "eval",
+    "program_signature": "multiply-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "HIG/2011/page_53.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ABMD/2006/page_43.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AES/2001/page_33.pdf-3",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DG/2010/page_136.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DISCA/2011/page_49.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "NWS/2017/page_119.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "PNC/2012/page_100.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HWM/2015/page_173.pdf-1",
+    "split": "eval",
+    "program_signature": "divide-subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "PNC/2012/page_100.pdf-3",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GPN/2008/page_78.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "AMT/2014/page_160.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "GPN/2018/page_94.pdf-1",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "IP/2006/page_31.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MRK/2013/page_3.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AON/2018/page_87.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HIG/2011/page_53.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "UNP/2016/page_52.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "RL/2008/page_23.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "PPG/2018/page_85.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "PNC/2012/page_174.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "RCL/2016/page_6.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "SNA/2007/page_69.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "LMT/2012/page_73.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "INTC/2015/page_41.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "APD/2016/page_40.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AWK/2014/page_121.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AAL/2013/page_18.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MKTX/2012/page_42.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ETR/2015/page_17.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "DG/2010/page_136.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AWK/2018/page_146.pdf-4",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ALLE/2015/page_24.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GIS/2019/page_68.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "NCLH/2018/page_64.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "AMT/2003/page_102.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "NCLH/2018/page_64.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AAL/2010/page_72.pdf-3",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AON/2010/page_86.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "PNC/2012/page_68.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GS/2018/page_78.pdf-2",
+    "split": "eval",
+    "program_signature": "add-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GS/2013/page_63.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ILMN/2008/page_86.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "UPS/2007/page_49.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "JPM/2010/page_273.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MRO/2006/page_93.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "MRO/2017/page_96.pdf-4",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AAPL/2005/page_43.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "SNA/2012/page_110.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-subtract",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "K/2013/page_23.pdf-1",
+    "split": "eval",
+    "program_signature": "divide-multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "AAPL/2006/page_100.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "GS/2012/page_142.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "HOLX/2009/page_151.pdf-2",
+    "split": "eval",
+    "program_signature": "multiply",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "PKG/2005/page_74.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AES/2001/page_85.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "LMT/2014/page_91.pdf-3",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "C/2008/page_65.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "DISH/2010/page_117.pdf-1",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "ZBH/2008/page_57.pdf-4",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "CB/2010/page_103.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "AWK/2012/page_117.pdf-1",
+    "split": "eval",
+    "program_signature": "add",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "JKHY/2019/page_18.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "ALXN/2016/page_153.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 6
+   },
+   {
+    "id": "ILMN/2008/page_86.pdf-2",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "CME/2010/page_123.pdf-3",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 2
+   },
+   {
+    "id": "STT/2006/page_95.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 3
+   },
+   {
+    "id": "LMT/2016/page_49.pdf-1",
+    "split": "eval",
+    "program_signature": "subtract-divide",
+    "n_gold_facts": 1
+   },
+   {
+    "id": "CME/2010/page_91.pdf-2",
+    "split": "eval",
+    "program_signature": "divide",
+    "n_gold_facts": 3
+   }
+  ]
+ }
+}

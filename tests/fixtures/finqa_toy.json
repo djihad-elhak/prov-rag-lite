@@ -1,0 +1,128 @@
+[
+ {
+  "id": "TOY/2019/page_1.pdf-1",
+  "filename": "TOY/2019/page_1.pdf",
+  "pre_text": ["revenue was 100 in 2019 .", "costs were 200 in 2019 ."],
+  "post_text": ["the company is based in ohio ."],
+  "table": [["", "2019"], ["revenue", "100"]],
+  "qa": {
+   "question": "what is the ratio of revenue to costs in 2019?",
+   "answer": "50%",
+   "program": "divide(100, 200)",
+   "gold_inds": {"text_0": "revenue was 100 in 2019 .", "text_1": "costs were 200 in 2019 ."},
+   "exe_ans": 0.5
+  }
+ },
+ {
+  "id": "TOY/2018/page_2.pdf-1",
+  "filename": "TOY/2018/page_2.pdf",
+  "pre_text": ["sales were 500 in 2018 ."],
+  "post_text": ["sales were 300 in 2017 ."],
+  "table": [],
+  "qa": {
+   "question": "what was the growth rate of sales from 2017 to 2018?",
+   "answer": "66.7%",
+   "program": "subtract(500, 300), divide(#0, 300)",
+   "gold_inds": {"text_0": "sales were 500 in 2018 .", "text_1": "sales were 300 in 2017 ."},
+   "exe_ans": 0.66667
+  }
+ },
+ {
+  "id": "TOY/2019/page_3.pdf-1",
+  "filename": "TOY/2019/page_3.pdf",
+  "pre_text": ["the margin was 5.5 % ."],
+  "post_text": [],
+  "table": [["", "2019"], ["units", "2"]],
+  "qa": {
+   "question": "what is the margin per unit?",
+   "answer": "0.0275",
+   "program": "divide(0.055, 2)",
+   "gold_inds": {"text_0": "the margin was 5.5 % .", "table_1": "the 2019 of units is 2 ;"},
+   "exe_ans": 0.0275
+  }
+ },
+ {
+  "id": "TOY/2019/page_4.pdf-1",
+  "filename": "TOY/2019/page_4.pdf",
+  "pre_text": ["a is 1 .", "b is 2 .", "c is 3 ."],
+  "post_text": [],
+  "table": [],
+  "qa": {
+   "question": "what is the average of a, b and c?",
+   "answer": "2",
+   "program": "add(1, 2), add(#0, 3), divide(#1, 3)",
+   "gold_inds": {"text_0": "a is 1 .", "text_1": "b is 2 .", "text_2": "c is 3 ."},
+   "exe_ans": 2.0
+  }
+ },
+ {
+  "id": "TOY/2019/page_5.pdf-1",
+  "filename": "TOY/2019/page_5.pdf",
+  "pre_text": [],
+  "post_text": [],
+  "table": [["", "2019", "2018"], ["revenue", "10", "12"]],
+  "qa": {
+   "question": "what is the maximum revenue?",
+   "answer": "12",
+   "program": "table_max(revenue, none)",
+   "gold_inds": {"table_1": "the revenue of 2019 is 10 ; the revenue of 2018 is 12 ;"},
+   "exe_ans": 12.0
+  }
+ },
+ {
+  "id": "TOY/2019/page_6.pdf-1",
+  "filename": "TOY/2019/page_6.pdf",
+  "pre_text": ["revenue was 40 ."],
+  "post_text": [],
+  "table": [],
+  "qa": {
+   "question": "what is revenue divided by 80?",
+   "answer": "0.5",
+   "program": "divide(40, 80)",
+   "gold_inds": {"text_0": "revenue was 40 ."},
+   "exe_ans": 0.5
+  }
+ },
+ {
+  "id": "TOY/2019/page_7.pdf-1",
+  "filename": "TOY/2019/page_7.pdf",
+  "pre_text": ["x is 7 ."],
+  "post_text": [],
+  "table": [],
+  "qa": {
+   "question": "what is x divided by itself?",
+   "answer": "1",
+   "program": "divide(7, 7)",
+   "gold_inds": {"text_-1": "x is 7 ."},
+   "exe_ans": 1.0
+  }
+ },
+ {
+  "id": "TOY/2019/page_8.pdf-1",
+  "filename": "TOY/2019/page_8.pdf",
+  "pre_text": ["assets were 1,200 ."],
+  "post_text": ["liabilities were 300 ."],
+  "table": [],
+  "qa": {
+   "question": "what is the sum of assets and liabilities?",
+   "answer": "1500",
+   "program": "add(1200, 300)",
+   "gold_inds": {"text_0": "assets were 1,200 .", "text_1": "liabilities were 300 ."},
+   "exe_ans": 1500.0
+  }
+ },
+ {
+  "id": "TOY/2019/page_9.pdf-1",
+  "filename": "TOY/2019/page_9.pdf",
+  "pre_text": ["shares were 10 million ."],
+  "post_text": [],
+  "table": [],
+  "qa": {
+   "question": "how many shares in units?",
+   "answer": "10000000",
+   "program": "multiply(10, const_1000000)",
+   "gold_inds": {"text_0": "shares were 10 million ."},
+   "exe_ans": 10000000.0
+  }
+ }
+]

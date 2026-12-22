@@ -1,0 +1,691 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------- colours ----------
+\definecolor{cA}{HTML}{2F6DB5}   % blue
+\definecolor{cB}{HTML}{D9822B}   % orange
+\definecolor{cC}{HTML}{3A9D5D}   % green
+\definecolor{cD}{HTML}{B8434B}   % red
+\definecolor{cE}{HTML}{7A5BA6}   % purple
+\definecolor{cGrey}{HTML}{6B7280}
+
+% ---------- boxes ----------
+\newtcolorbox{intuition}[1][Intuition]{enhanced,breakable,colback=cA!5,colframe=cA!70!black,
+  fonttitle=\bfseries\small,title={#1},left=6pt,right=6pt,top=3pt,bottom=3pt,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{definition}[1][Definition]{enhanced,breakable,colback=cC!5,colframe=cC!70!black,
+  fonttitle=\bfseries\small,title={#1},left=6pt,right=6pt,top=3pt,bottom=3pt,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{remark}[1][Note]{enhanced,breakable,colback=cB!6,colframe=cB!80!black,
+  fonttitle=\bfseries\small,title={#1},left=6pt,right=6pt,top=3pt,bottom=3pt,boxrule=0.6pt,arc=2pt}
+
+% ---------- listings ----------
+\lstdefinestyle{ttl}{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{black!25},
+  backgroundcolor=\color{black!3},breaklines=true,columns=fullflexible,keepspaces=true,
+  xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=6pt,showstringspaces=false}
+\lstset{style=ttl}
+
+% ---------- macros ----------
+\newcommand{\LLM}{\mathcal{M}}
+\newcommand{\Ctx}{\mathcal{C}}
+\newcommand{\prob}{\mathbb{P}}
+\newcommand{\tick}{\checkmark}
+\newcommand{\partl}{$\sim$}
+\newcommand{\none}{--}
+
+\title{\textbf{\Large PROV-RAG:\\[2pt] Explainability and Provenance of RAG Answers\\ through Knowledge Graphs}\\[6pt]
+\large Step 1 of the project plan: topic background and related work}
+\author{}
+\date{20 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2cm}
+
+\begin{abstract}
+\noindent
+Retrieval-Augmented Generation (RAG) systems answer questions with the help of retrieved documents and usually display citations. A citation, however, only says that a document is \emph{related} to a statement. It does not say that the document \emph{influenced} the generation, nor that the statement is \emph{correct}, which is particularly fragile when an answer combines numbers from several tables and periods. This document is the first deliverable of the project plan for the PROV-RAG internship (LISN / Pandore Associates). It (i)~explains the problem and fixes a precise vocabulary, (ii)~surveys the five bodies of work the internship sits on: citation generation and evaluation, context attribution, claim decomposition and numerical fact-checking, financial numerical reasoning benchmarks, and knowledge-graph provenance, (iii)~locates the gap that PROV-RAG targets, and (iv)~sketches the evaluation landscape and the open questions that step~2 (requirements and architecture) must settle. Sources were checked against their original pages; recent preprints are flagged as such.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+%=====================================================================
+\section{Problem statement and motivation}\label{sec:intro}
+%=====================================================================
+
+\subsection{Why RAG answers still cannot be trusted blindly}
+
+A Retrieval-Augmented Generation system \citep{lewis2020rag} combines a parametric memory (the LLM) with a non-parametric one (a document index). The retriever selects passages, the LLM writes an answer conditioned on them. The original RAG paper already listed ``providing provenance for their decisions'' as an open problem, and it still is one.
+
+Modern systems add \emph{citations}, e.g.\ ``Revenue grew by 20\,\% [1][2]''. Figure~\ref{fig:pipeline} shows the usual pipeline and the three questions a careful reader would like to answer about each cited statement.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw,rounded corners=2pt,minimum height=9mm,align=center,inner sep=4pt,fill=#1},
+  box/.default=cA!10,
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+  q/.style={draw,dashed,rounded corners=2pt,align=center,inner sep=4pt,fill=#1}]
+\node[box] (q) {Question\\$q$};
+\node[box,right=9mm of q] (r) {Retriever};
+\node[box=cB!15,right=9mm of r] (c) {Passages\\$c_1,\dots,c_n$};
+\node[box,right=9mm of c] (m) {LLM\\$\LLM$};
+\node[box=cC!15,right=9mm of m] (a) {Answer $a$\\with citations};
+\draw[arr] (q)--(r); \draw[arr] (r)--(c); \draw[arr] (c)--(m); \draw[arr] (m)--(a);
+\node[q=cA!8,below=14mm of c,xshift=-50mm] (q1) {\textbf{Relevant?}\\does the cited passage\\talk about this?};
+\node[q=cB!12,below=14mm of c,xshift=0mm] (q2) {\textbf{Influential?}\\did the passage change\\what the LLM wrote?};
+\node[q=cC!12,below=14mm of c,xshift=50mm] (q3) {\textbf{Correct?}\\is the claim true given\\the evidence and the maths?};
+\draw[dashed,-{Stealth[length=2mm]},cGrey] (a.south) -- ++(0,-5mm) -| (q1.north);
+\draw[dashed,-{Stealth[length=2mm]},cGrey] (a.south) -- ++(0,-5mm) -| (q2.north);
+\draw[dashed,-{Stealth[length=2mm]},cGrey] (a.south) -- ++(0,-5mm) -| (q3.north);
+\end{tikzpicture}}
+\caption{A RAG pipeline and the three distinct questions about a cited claim. Current RAG systems mostly address only the first, through displayed citations.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{The numerical, multi-source case}
+
+The internship offer illustrates the difficulty with a single sentence: ``revenue increased by 20\,\%''. To be justified, this claim needs
+\begin{itemize}
+  \item two source figures, e.g.\ EUR~100\,M and EUR~120\,M, found in \emph{different} documents or tables;
+  \item their \textbf{reporting periods} (the two figures must refer to comparable, correctly ordered periods) and \textbf{units/scales};
+  \item the \textbf{calculation} itself: $g=\dfrac{v_2-v_1}{v_1}=\dfrac{120-100}{100}=0.20$.
+\end{itemize}
+A single citation $[1]$ cannot carry all of this. If $v_1$ were taken from the wrong year, or one table were in thousands and the other in millions, the sentence would be fluent, cited, and wrong. This is the failure mode PROV-RAG wants to detect and, more importantly, \emph{explain}.
+
+\subsection{Position of the internship}
+
+The offer combines three ingredients, matched in Table~\ref{tab:ingredients} to the literature reviewed below.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Ingredient} & \textbf{What it brings} & \textbf{Reviewed in} \\
+\midrule
+LLMs / RAG & generate the answer and its claims & \S\ref{sec:background} \\
+Context attribution & \emph{measured} influence of each source on a claim (ablation, substitution) & \S\ref{sec:attribution} \\
+Knowledge graphs (RDF, PROV-O) & structured, queryable provenance and symbolic checks on numbers, units, time & \S\ref{sec:kgprov}, \S\ref{sec:numeric} \\
+\bottomrule
+\end{tabularx}
+\caption{The three ingredients of PROV-RAG.}\label{tab:ingredients}
+\end{table}
+
+%=====================================================================
+\section{Background and vocabulary}\label{sec:background}
+%=====================================================================
+
+\subsection{Setting and notation}
+
+\begin{definition}[RAG setting]
+Let $q$ be a question and $D$ a document collection. A retriever returns an ordered list of passages (possibly table rows or cells) $\Ctx=(c_1,\dots,c_n)$. A language model $\LLM$ generates an answer $a=\LLM(q,\Ctx)$. The answer is decomposed into a set of \textbf{atomic claims} $Z(a)=\{z_1,\dots,z_k\}$. Every symbol used below is explained where it first appears.
+\end{definition}
+
+\subsection{Three notions that are often confused}
+
+The literature uses ``attribution'', ``citation'' and ``faithfulness'' inconsistently. Following \citet{wallat2025faithfulness} and \citet{worledge2024unifying}, we separate three properties of a pair (claim $z$, source $c_i$):
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}XX@{}}
+\toprule
+\textbf{Notion} & \textbf{Question answered} & \textbf{Typical tool} \\
+\midrule
+\textbf{Support} (corroborative attribution; \emph{citation correctness}) & Does the content of $c_i$ entail $z$? & NLI model, LLM judge, human annotation (AIS) \\
+\textbf{Influence} (contributive attribution; \emph{citation faithfulness}) & Did $c_i$ actually causally shape the generation of $z$? & Context ablation / substitution, surrogate models, Shapley values \\
+\textbf{Validity} (correctness of the claim) & Is $z$ true, numerically and temporally, given trusted evidence? & Symbolic checks, KG constraints, executable programs \\
+\bottomrule
+\end{tabularx}
+\caption{The three properties. The internship offer's ``factual support'' corresponds to \emph{support}; ``measured source influence'' to \emph{influence}.}\label{tab:notions}
+\end{table}
+
+\begin{intuition}[Why support and influence can disagree]
+Imagine an LLM that already ``knows'' the answer from pre-training. It writes the claim, then looks through the retrieved passages and attaches the one that happens to fit. The citation is \emph{correct} (the passage supports the claim) but \emph{unfaithful} (removing the passage would not change the answer). \citet{wallat2025faithfulness} call this \textbf{post-rationalization} and report that, in their experiment, up to 57\,\% of citations lacked faithfulness.
+\end{intuition}
+
+Figure~\ref{fig:quadrants} organises the two first notions in a $2\times2$ grid. The fourth quadrant is the dangerous one for users who read citations as proof.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\def\w{6.2}\def\h{3.1}
+\fill[cC!18] (\w,\h) rectangle (2*\w,2*\h);
+\fill[cB!18] (0,\h) rectangle (\w,2*\h);
+\fill[cD!15] (\w,0) rectangle (2*\w,\h);
+\fill[black!6] (0,0) rectangle (\w,\h);
+\draw[thick] (0,0) rectangle (2*\w,2*\h);
+\draw[thick] (\w,0)--(\w,2*\h); \draw[thick] (0,\h)--(2*\w,\h);
+\node[align=center,text width=5.6cm] at (1.5*\w,1.5*\h) {\textbf{Faithful and correct}\\ source supports the claim \emph{and} drove its generation};
+\node[align=center,text width=5.6cm] at (0.5*\w,1.5*\h) {\textbf{Post-rationalization}\\ source supports the claim, but the model did not rely on it};
+\node[align=center,text width=5.6cm] at (1.5*\w,0.5*\h) {\textbf{Misuse of context}\\ model relied on the source but misread it (e.g.\ wrong year, wrong unit)};
+\node[align=center,text width=5.6cm] at (0.5*\w,0.5*\h) {\textbf{Unsupported claim}\\ neither support nor influence: parametric knowledge or fabrication};
+\node[left] at (-0.12,1.5*\h) {yes}; \node[left] at (-0.12,0.5*\h) {no};
+\node[rotate=90] at (-1.15,\h) {\textbf{Does the source support the claim?}};
+\node[below] at (0.5*\w,-0.12) {low}; \node[below] at (1.5*\w,-0.12) {high};
+\node[below] at (\w,-0.75) {\textbf{Did the model actually rely on the source?}};
+\end{tikzpicture}
+\caption{Support $\times$ influence. Citation-based evaluation sees only the vertical axis.}
+\label{fig:quadrants}
+\end{figure}
+
+\subsection{Atomic claims}
+
+\begin{intuition}
+A sentence such as ``In 2024 revenue reached EUR~120\,M, up 20\,\% from 2023'' hides at least three checkable facts. Checking whole sentences against whole documents is too coarse: partially correct answers get an all-or-nothing score and errors cannot be localised.
+\end{intuition}
+
+\citet{min2023factscore} formalise the \textbf{atomic fact} as a short statement conveying one piece of information and define FActScore as the fraction of atomic facts supported by a given knowledge source; they observe that even a single sentence carries several facts. Their evaluation of commercial LLMs reports, for example, a score of 58\,\% for ChatGPT on biographies. The same decomposition idea underlies the numerical fact-checking benchmark QuanTemp (\S\ref{sec:numeric}). For PROV-RAG, each atomic claim becomes a node of the provenance graph, with extracted \emph{entity, value, unit, period} attached (Figure~\ref{fig:prov}).
+
+%=====================================================================
+\section{Related work}\label{sec:related}
+%=====================================================================
+
+Figure~\ref{fig:taxonomy} gives the map of the five areas, Figure~\ref{fig:timeline} their chronology. Sections~\ref{sec:citation}--\ref{sec:lahdak} walk through them.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  top/.style={draw,rounded corners=3pt,fill=black!8,minimum width=7cm,minimum height=8mm,align=center,font=\bfseries\small},
+  cat/.style={draw,rounded corners=3pt,text width=3.05cm,align=center,minimum height=1.5cm,inner sep=3pt,font=\bfseries\footnotesize},
+  lst/.style={text width=3.05cm,minimum height=2.5cm,align=left,font=\scriptsize,inner sep=3pt,draw=#1,rounded corners=2pt,fill=#1!6}]
+\node[top] (root) at (8.15,0) {Trustworthy, explainable RAG answers};
+\foreach \i/\t/\col in {0/{A. Citation generation \& evaluation}/cA, 1/{B. Context attribution}/cB, 2/{C. Claim decomposition \& fact-checking}/cC, 3/{D. Numerical \& financial reasoning, verification}/cD, 4/{E. KG provenance \& GraphRAG}/cE}{
+  \node[cat,fill=\col!20,draw=\col!80!black] (c\i) at ({\i*3.25+1.6},-2.0) {\t};
+  \draw[thick,cGrey] (root.south) -- ++(0,-3mm) -| (c\i.north);
+}
+\node[lst=cA,below=2mm of c0] {ALCE \citep{gao2023alce}\\ AIS \citep{rashkin2023ais}\\ RARR \citep{gao2023rarr}\\ SelfCite \citep{chuang2025selfcite}\\ Surveys \citep{li2023attrsurvey,schreieder2025survey}};
+\node[lst=cB,below=2mm of c1] {ContextCite \citep{cohenwang2024contextcite}\\ AttriBoT \citep{liu2025attribot}\\ Shapley for RAG \citep{nematov2025shapley}\\ Faithfulness \citep{wallat2025faithfulness}\\ Unifying view \citep{worledge2024unifying}};
+\node[lst=cC,below=2mm of c2] {FActScore \citep{min2023factscore}\\ QuanTemp \citep{venktesh2024quantemp}};
+\node[lst=cD,below=2mm of c3] {FinQA \citep{chen2021finqa}\\ TAT-QA \citep{zhu2021tatqa}\\ VeriFin \citep{hall2026verifin}\\ VeNRA \citep{agand2026venra}};
+\node[lst=cE,below=2mm of c4] {PROV-O \citep{w3c2013provo}\\ GraphRAG \citep{edge2024graphrag,han2025graphrag}\\ GraphRAGProv \citep{elamrani2026graphragprov}\\ How-provenance RAG \citep{asma2026howprov}\\ LaHDAK \citep{nassiri2023regnum,soulard2024ic}};
+\end{tikzpicture}}
+\caption{Map of the related work. PROV-RAG sits at the crossing of B, D and E.}
+\label{fig:taxonomy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1.0cm]
+\draw[thick,-{Stealth}] (-0.4,0) -- (15.2,0);
+\foreach \x/\y in {0.8/2020,3.0/2021,5.2/2022,7.4/2023,9.6/2024,11.8/2025,14.0/2026}{
+  \draw (\x,0.1)--(\x,-0.1);
+  \node[fill=white,inner sep=1pt,font=\footnotesize\bfseries] at (\x,0) {\y};}
+% above the line
+\node[anchor=south,align=center,text width=3.2cm] at (0.8,0.45) {RAG\\ \citep{lewis2020rag}};
+\node[anchor=south,align=center,text width=3.2cm] at (5.2,0.45) {RARR\\ \citep{gao2023rarr}};
+\node[anchor=south,align=center,text width=3.4cm] at (9.6,0.45) {ContextCite, QuanTemp\\ \citep{cohenwang2024contextcite,venktesh2024quantemp}};
+\node[anchor=south,align=center,text width=3.6cm] at (14.0,0.45) {VeriFin, GraphRAGProv,\\ how-provenance RAG\\ \citep{hall2026verifin,elamrani2026graphragprov,asma2026howprov}};
+% below the line
+\node[anchor=north,align=center,text width=3.4cm] at (3.0,-0.45) {FinQA, TAT-QA, AIS\\ \citep{chen2021finqa,zhu2021tatqa,rashkin2023ais}};
+\node[anchor=north,align=center,text width=3.4cm] at (7.4,-0.45) {ALCE, FActScore\\ \citep{gao2023alce,min2023factscore}};
+\node[anchor=north,align=center,text width=3.6cm] at (11.8,-0.45) {SelfCite, AttriBoT, faithfulness\\ \citep{chuang2025selfcite,liu2025attribot,wallat2025faithfulness}};
+\end{tikzpicture}
+\caption{Timeline of the key works (first appearance; venue year for published papers). The most directly relevant systems for numerical verification and RAG provenance appeared in 2026 and are mostly preprints or workshop papers.}
+\label{fig:timeline}
+\end{figure}
+
+%---------------------------------------------------------------------
+\subsection{A. Citation generation, evaluation and repair}\label{sec:citation}
+%---------------------------------------------------------------------
+
+\paragraph{AIS.} \citet{rashkin2023ais} introduce \emph{Attributable to Identified Sources}, an evaluation framework asking whether a statement about the external world can be verified against a given source. It is human-annotation based, uses the notion of \emph{explicature} (a self-contained rewriting of the statement) and was validated on conversational QA, summarisation and table-to-text. AIS defines \emph{support}, not influence.
+
+\paragraph{ALCE.} \citet{gao2023alce} propose the first automatic benchmark for LLMs that cite: given a question and a retrieval corpus, the system writes an answer with citations to passages; fluency, correctness and citation quality are scored automatically (citation recall/precision computed with an entailment model). They report that, on ELI5, even the best systems lack complete citation support about half of the time.
+
+\paragraph{RARR.} \citet{gao2023rarr} retrofit attribution \emph{after} generation: they search for evidence for each statement of an LLM output and edit unsupported content. The approach assumes that real supporting evidence exists, and again addresses support rather than influence.
+
+\paragraph{SelfCite.} \citet{chuang2025selfcite} align an LLM to produce sentence-level citations using a self-supervised reward obtained from \textbf{context ablation}: if a citation is necessary, removing the cited text should change the response (``probability drop''); if it is sufficient, keeping only the cited text should preserve it (``probability hold''). SelfCite reports up to 5.3 points of citation F1 gain on LongBench-Cite. It is an important bridge: it uses ablation, the same primitive as context attribution, to \emph{train} citations.
+
+\paragraph{Surveys.} \citet{li2023attrsurvey} survey LLM attribution; \citet{schreieder2025survey} give a taxonomy of evidence-based text generation (seven attribution approaches, five citation characteristics, six tasks). \citet{worledge2024unifying} argue that \emph{corroborative} attributions (citation-like) and \emph{contributive} attributions (training-data-influence-like) should be treated in one framework, which is exactly the duality PROV-RAG wants to expose at the claim level.
+
+\begin{remark}[What is missing in this family]
+Evaluation is overwhelmingly about \emph{support}; the cited passage is judged by its content, not by its effect on the generation. Nothing in these works verifies arithmetic or time consistency of a claim.
+\end{remark}
+
+%---------------------------------------------------------------------
+\subsection{B. Context attribution: measuring influence}\label{sec:attribution}
+%---------------------------------------------------------------------
+
+\begin{intuition}
+To find out whether a passage mattered, \textbf{change the context and look at what happens to the answer}. Remove the passage (ablation) or replace it by another one (substitution), then see whether the LLM would still produce the same claim. If not, the passage influenced it.
+\end{intuition}
+
+\subsubsection{Formal definitions}
+
+\begin{definition}[Leave-one-out influence]
+Let $\log \prob_\LLM(z\mid q,S)$ be the log-probability that $\LLM$ generates the text of claim $z$ (or of the response containing it) when its context is the subset $S\subseteq\Ctx$. The leave-one-out (LOO) influence of passage $c_i$ on $z$ is
+\begin{equation}
+\Delta_i(z)\;=\;\log \prob_\LLM(z\mid q,\Ctx)\;-\;\log \prob_\LLM\bigl(z\mid q,\Ctx\setminus\{c_i\}\bigr).
+\label{eq:loo}
+\end{equation}
+A large positive $\Delta_i$ means that removing $c_i$ makes the claim much less likely. \citet{liu2025attribot} present this drop in the likelihood of the original response, after deleting one span, as a principled and interpretable score for context attribution.
+\end{definition}
+
+For substitution, replace $\Ctx\setminus\{c_i\}$ by $\Ctx[c_i\mapsto c_i']$ where $c_i'$ is a distractor or a counterfactual version of $c_i$ (e.g.\ with the figure 120 changed to 130). This is the experimental handle the internship offer calls ``controlled removal or substitution of source passages''.
+
+\begin{remark}[Scoring, not regenerating]
+Equation~\eqref{eq:loo} \emph{scores a fixed response} under a modified context (teacher forcing); it does not regenerate a new answer. One evaluation is therefore a forward pass, which is much cheaper than a full generation. A difficulty specific to PROV-RAG is that a \emph{claim} extracted from the answer is not always a contiguous token span, so we must decide whether to score the original sentence or a normalised rendering of the claim.
+\end{remark}
+
+\subsubsection{Methods and their cost}
+
+\paragraph{ContextCite.} \citet{cohenwang2024contextcite} introduce the \emph{context attribution} problem: pinpointing the parts of the context (if any) that led the model to generate a statement. Their method learns a \textbf{surrogate model} that approximates how the response probability changes when parts of the context are included or excluded; in their experiments a linear surrogate is accurate enough that its weights can be used directly as attribution scores. Notably, the method can also signal that a statement is \emph{not} attributable to any part of the context, which flags misinterpretations, fabrications or the use of parametric knowledge. Applications shown include verifying generated statements, pruning the context to improve answers, and detecting context-poisoning attacks.
+
+\paragraph{AttriBoT.} Exact LOO needs one forward pass per context span, which was long considered impractical. \citet{liu2025attribot} approximate LOO with three tricks: cached activations to avoid redundant computation, hierarchical attribution (attribute paragraphs, then sentences inside the important paragraphs) and small proxy models that imitate the target model. They report over $300\times$ speed-up while staying closer to the target model's LOO than prior methods.
+
+\paragraph{Shapley values for RAG.} A leave-one-out score misses interactions between passages: two redundant passages each look unimportant because the other covers for it. \citet{nematov2025shapley} study Shapley-based source attribution for RAG and compare exact values with cheaper approximations under redundancy, complementarity and synergy between documents (preprint). This matters here because a growth rate needs \emph{two} complementary figures.
+
+\paragraph{Baselines.} Attention weights summed over a source's tokens and gradient-norm scores are standard cheap baselines against which ablation-based methods are compared \citep{liu2025attribot}.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{3.2cm}p{2.7cm}X@{}}
+\toprule
+\textbf{Method} & \textbf{Model evaluations for $n$ passages} & \textbf{Interactions?} & \textbf{Remark} \\
+\midrule
+Leave-one-out & $n+1$ & no (marginal only) & Simple; the reference notion of influence \\
+Random ablation + surrogate (ContextCite) & $m$ random subsets (fixed budget) + fitting & approximate, through the learned surrogate & Budget $m$ chosen by the user \\
+Exact Shapley & $2^n$ & yes, fully & Intractable beyond small $n$; approximations needed \\
+Attention / gradient & 1 forward (+ backward) pass & no & Cheapest; no causal guarantee \\
+AttriBoT & $\approx n$ but much cheaper per pass & no & Approximates LOO efficiently \\
+\bottomrule
+\end{tabularx}
+\caption{Context attribution methods, with the cost model used in the text. ($n$ = number of context units; evaluations score a fixed response.)}\label{tab:attrib}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth,height=6.2cm,xlabel={number of context passages $n$},ylabel={model evaluations},
+  ymode=log,grid=both,grid style={black!10},legend pos=north west,legend cell align=left,
+  xmin=1,xmax=20,ymin=1,ymax=2e6,tick label style={font=\footnotesize},legend style={font=\footnotesize}]
+\addplot[thick,cA,domain=1:20,samples=20] {x+1};
+\addlegendentry{leave-one-out: $n+1$}
+\addplot[thick,cB,dashed,domain=1:20,samples=2] {64};
+\addlegendentry{random ablations, budget $m=64$}
+\addplot[thick,cD,domain=1:20,samples=20] {2^x};
+\addlegendentry{exact Shapley: $2^n$}
+\end{axis}
+\end{tikzpicture}
+\caption{Why exactness does not scale. The fixed budget $m=64$ is purely illustrative; the point is the growth rate, not the constant.}\label{fig:cost}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw,rounded corners=2pt,fill=cC!10,align=left,text width=12.8cm,inner sep=5pt] (cl) at (6.5,4.6) {\textbf{Claim $z$:} ``Revenue grew by 20\,\% in 2024.''};
+\foreach \y/\lab/\val in {3.3/{$c_1$: 2023 report, table (revenue EUR\,100\,M)}/6.2, 2.4/{$c_2$: 2024 report, text (revenue EUR\,120\,M)}/5.4, 1.5/{$c_3$: 2024 report, text (staff costs)}/0.3, 0.6/{$c_4$: unrelated press article}/0.0}{
+  \node[anchor=east,text width=6.6cm,align=right] at (6.4,\y) {\lab};
+  \fill[cB!75] (6.6,\y-0.22) rectangle (6.6+\val*0.9*0.55,\y+0.22);
+  \node[anchor=west] at (6.7+\val*0.9*0.55,\y) {};
+}
+\node[anchor=west,font=\footnotesize] at (6.6+6.2*0.495+0.1,3.3) {$\Delta_1$ large};
+\node[anchor=west,font=\footnotesize] at (6.6+5.4*0.495+0.1,2.4) {$\Delta_2$ large};
+\node[anchor=west,font=\footnotesize] at (6.6+0.3*0.495+0.1,1.5) {$\Delta_3\approx 0$};
+\node[anchor=west,font=\footnotesize] at (6.6+0.1,0.6) {$\Delta_4=0$};
+\draw[-{Stealth}] (6.6,0.0)--(11.8,0.0);
+\node[below,font=\footnotesize] at (9.2,-0.05) {influence $\Delta_i(z)$ (log-probability drop when $c_i$ is removed)};
+\end{tikzpicture}
+\caption{\emph{Illustrative, not measured.} Expected shape of a leave-one-out profile for the running example: the two passages containing the figures carry the influence; the others do not. Such a profile can be validated by substituting the figure in $c_2$ and checking that the claim changes.}\label{fig:loo}
+\end{figure}
+
+\subsubsection{Citation faithfulness}
+
+\citet{wallat2025faithfulness} disentangle \emph{citation correctness} from \emph{citation faithfulness} and demonstrate post-rationalization experimentally: they measure the impact of short text insertions into irrelevant documents on the generated citations (experiment on Command-R+). They explicitly note that their empirical analysis is limited and call for broader studies. Their desiderata for trustworthy citations go beyond accuracy, which is the conceptual starting point for the separation of ``support'' and ``influence'' in PROV-RAG.
+
+%---------------------------------------------------------------------
+\subsection{C. Claim decomposition and numerical fact-checking}\label{sec:numeric}
+%---------------------------------------------------------------------
+
+\paragraph{FActScore} \citep{min2023factscore} was described in \S\ref{sec:background}; it supports atomic evaluation but not arithmetic.
+
+\paragraph{QuanTemp.} \citet{venktesh2024quantemp} release a benchmark focused exclusively on \textbf{numerical claims} (comparative, statistical, interval and temporal aspects), with real-world claims collected from fact-checking organisations and an accompanying evidence collection; they show gaps in existing solutions for verifying such claims and use \emph{claim decomposition}. The dataset is open-domain and web-based, quite unlike the table-heavy financial reports of FinQA, but its typology of numerical claims is a useful checklist for PROV-RAG's constraint library.
+
+\begin{remark}[Typology to reuse]
+QuanTemp's four aspects, \emph{comparative} (``more than''), \emph{statistical} (``a rate of''), \emph{interval} (``between a and b'') and \emph{temporal} (``since 2019''), map directly onto the types of constraint that a symbolic verifier must implement.
+\end{remark}
+
+%---------------------------------------------------------------------
+\subsection{D. Financial numerical reasoning and symbolic verification}
+%---------------------------------------------------------------------
+
+\paragraph{FinQA.} \citet{chen2021finqa} release 8{,}281 expert-written question--answer pairs over earnings reports of S\&P~500 companies, built by eleven finance professionals, with \textbf{gold reasoning programs} annotated for full explainability. Their questions require multi-step numerical reasoning over heterogeneous (text and table) data, and pre-trained models fell far short of human experts. The gold programs are central for PROV-RAG: they give an executable, symbolic form of the calculation node of Figure~\ref{fig:prov}, usable as ground truth for verification. (Whether FinQA also exposes the gold supporting rows/sentences in a form usable as evidence labels must be checked in step~2.)
+
+\paragraph{TAT-QA.} \citet{zhu2021tatqa} provide 16{,}552 questions over 2{,}757 hybrid (table $+$ text) contexts from 182 financial reports, with derivations and scales provided. Its explicit \emph{scale} handling makes it a natural source for unit/scale checks.
+
+\paragraph{VeriFin.} \citet{hall2026verifin} (preprint) propose a neurosymbolic verifier for numerical financial claims. Given a question and a generated answer, it retrieves filing evidence, grounds the operands in XBRL facts, establishes the required formula independently of the answer, checks the arithmetic constraints with the Z3 SMT solver, and accepts, rejects or \emph{abstains}. On their benchmark they report no accepted incorrect answers where an LLM judge accepts many. This is the closest published relative of the symbolic half of PROV-RAG, but it provides neither an influence measure nor a provenance graph.
+
+\paragraph{VeNRA.} \citet{agand2026venra} (preprint) argue for retrieving deterministic variables from a typed ``fact ledger'' and executing Python for the calculation, reporting a very low hallucination rate in their setting. We cite it as a design pattern (separate extraction from computation), not as an established result.
+
+%---------------------------------------------------------------------
+\subsection{E. Knowledge graphs, provenance and GraphRAG}\label{sec:kgprov}
+%---------------------------------------------------------------------
+
+\paragraph{PROV-O.} The W3C PROV Ontology \citep{w3c2013provo} (Recommendation, 30~April 2013) encodes the PROV data model in OWL~2. Its core classes are \texttt{prov:Entity}, \texttt{prov:Activity} and \texttt{prov:Agent}; the core properties are \texttt{prov:wasGeneratedBy}, \texttt{prov:used}, \texttt{prov:wasDerivedFrom}, \texttt{prov:wasAssociatedWith} and \texttt{prov:wasAttributedTo}. PROV-O also offers \emph{qualified} patterns (e.g.\ \texttt{prov:qualifiedUsage} pointing to a \texttt{prov:Usage} node) on which extra attributes can be hung; we propose to attach the influence score to such a node (\S\ref{sec:design}).
+
+\paragraph{GraphRAG.} GraphRAG retrieves graph elements (nodes, triples, paths, subgraphs) rather than flat text \citep{edge2024graphrag,han2025graphrag,zhang2025graphragsurvey}. The motivation is multi-hop reasoning and structure-aware integration. Provenance of the \emph{generated claims} is not the focus of these surveys, which matters for positioning: PROV-RAG uses the graph to \emph{record and verify}, not (primarily) to retrieve.
+
+\paragraph{GraphRAGProv.} \citet{elamrani2026graphragprov} (preprint) run SPARQL queries over source-grounded RDF graphs built from paragraphs and return how-provenance polynomials showing which statement occurrences were used and how they were combined; each occurrence links back to its source text. In a demonstration on 400 cases from two multi-hop QA benchmarks, they find extraction and query errors even when the final answer is correct. This confirms the central intuition of the internship: a correct answer is not proof of a sound derivation.
+
+\paragraph{How-provenance for RAG.} \citet{asma2026howprov} (workshop position paper, ISWC 2026) attach provenance semiring polynomials to RAG answers: retrieved facts are annotated with source variables, joins combine multiplicatively and corroborating sources additively. Their preliminary experiment checks only one piece of the idea, namely whether a bare provenance token lowers acceptance of fabricated facts (about a 60\,\% relative drop reported), with several acknowledged confounds. It shows that provenance can influence the \emph{generator} too, a direction beyond PROV-RAG's scope but worth noting.
+
+\begin{remark}[Two meanings of ``provenance'']
+\emph{How-provenance} (semirings) tracks \emph{which input facts combine in which way} to derive a query answer. \emph{PROV-O provenance} describes \emph{entities, activities and agents} and their derivations. PROV-RAG needs the second for interoperability and the first as inspiration for the calculation node. Step~2 should decide whether to reuse semiring annotations inside PROV-O.
+\end{remark}
+
+%---------------------------------------------------------------------
+\subsection{F. Prior work of the host team}\label{sec:lahdak}
+%---------------------------------------------------------------------
+
+The offer states that the project builds on LaHDAK's earlier work on \textbf{explainable temporal fact validation} and \textbf{numerical rule discovery} in knowledge graphs.
+
+\paragraph{Numerical rules.} REGNUM \citep{nassiri2023regnum} generates logical rules with numerical predicates in knowledge graphs (ESWC~2023). Rules of this kind (a numeric relation between values of connected entities) are the natural form for the numerical constraints of PROV-RAG.
+
+\paragraph{Temporal validation.} \citet{soulard2024ic} (see also the ESWC~2025 presentation \citep{soulard2025eswc}) classify user-submitted facts by assessing their temporal validity or refutation through the \emph{discovery of temporal constraints} that express temporal consistency along an entity's timeline, using Allen's interval relations (and an extension to time sequences), evaluated on a large public KG. For PROV-RAG this suggests representing reporting periods as intervals and expressing ``comparable periods'' as Allen-relation constraints.
+
+%=====================================================================
+\section{Gap analysis}\label{sec:gap}
+%=====================================================================
+
+Table~\ref{tab:gap} compares the works along the dimensions required by the offer. The ratings are \textbf{our reading of the cited papers} and should be refined during step~2.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}*{6}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Work} & \textbf{Claim level} & \textbf{Support} & \textbf{Influence} & \textbf{Numbers, units} & \textbf{Time} & \textbf{Graph prov.} \\
+\midrule
+AIS \citep{rashkin2023ais}                 & \tick & \tick & \none & \none & \none & \none \\
+ALCE \citep{gao2023alce}                   & \partl & \tick & \none & \none & \none & \none \\
+RARR \citep{gao2023rarr}                   & \partl & \tick & \none & \none & \none & \none \\
+FActScore \citep{min2023factscore}         & \tick & \tick & \none & \none & \none & \none \\
+ContextCite \citep{cohenwang2024contextcite} & \tick & \none & \tick & \none & \none & \none \\
+SelfCite \citep{chuang2025selfcite}        & \tick & \partl & \tick & \none & \none & \none \\
+Faithfulness \citep{wallat2025faithfulness} & \partl & \tick & \partl & \none & \none & \none \\
+QuanTemp \citep{venktesh2024quantemp}      & \tick & \tick & \none & \partl & \partl & \none \\
+VeriFin \citep{hall2026verifin}            & \tick & \tick & \none & \tick & \partl & \partl \\
+GraphRAGProv \citep{elamrani2026graphragprov} & \partl & \tick & \none & \none & \none & \tick \\
+How-prov.\ RAG \citep{asma2026howprov}     & \partl & \partl & \none & \none & \none & \tick \\
+\midrule
+\textbf{PROV-RAG} & \tick & \tick & \tick & \tick & \tick & \tick \\
+\bottomrule
+\end{tabularx}
+\caption{Coverage of the dimensions targeted by PROV-RAG. \tick{} = addressed, \partl{} = partly, \none{} = not addressed (author's reading, to be refined).}\label{tab:gap}
+\end{table}
+
+\paragraph{The gap, in one sentence.} No work we found combines \emph{measured influence}, \emph{support}, and \emph{symbolic verification of numbers and time} in a single \emph{queryable provenance graph}. Each ingredient exists in isolation (columns of Table~\ref{tab:gap}); the internship's contribution is their integration and their \emph{comparison} (citation-based, attribution-based, graph-based, hybrid).
+
+%=====================================================================
+\section{Conceptual design to be refined in step 2}\label{sec:design}
+%=====================================================================
+
+This section is a \emph{sketch}, not a final architecture. It exists so that the reading of the literature is anchored to concrete modelling questions. As the project owner already works with ontologies and SPARQL, we only discuss the modelling decisions that are specific to this problem.
+
+\subsection{Pipeline}
+
+\begin{figure}[H]
+\centering
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[font=\footnotesize,
+  st/.style={draw,rounded corners=3pt,minimum width=2.55cm,text width=2.45cm,minimum height=1.35cm,align=center,fill=#1,inner sep=3pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+\node[st=cA!12] (s1) at (0,0) {\textbf{1. RAG baseline}\\ retrieve + generate};
+\node[st=cA!12] (s2) at (3.2,0) {\textbf{2. Claim \& quantity extraction}\\ {\scriptsize entity, value, unit, period}};
+\node[st=cC!15] (s3) at (6.4,1.0) {\textbf{3a. Evidence linking}\\ support / conflict};
+\node[st=cB!18] (s4) at (6.4,-1.0) {\textbf{3b. Context attribution}\\ ablation, substitution};
+\node[st=cE!15] (s5) at (9.6,0) {\textbf{4. Provenance graph}\\ RDF + PROV-O};
+\node[st=cD!15] (s6) at (12.8,0) {\textbf{5. Symbolic checks}\\ numbers, units, time, calculation};
+\draw[arr] (s1)--(s2);
+\draw[arr] (s2.east)--++(0.3,0)|-(s3.west);
+\draw[arr] (s2.east)--++(0.3,0)|-(s4.west);
+\draw[arr] (s3.east)--++(0.3,0)|-(s5.west);
+\draw[arr] (s4.east)--++(0.3,0)|-(s5.west);
+\draw[arr] (s5)--(s6);
+\node[draw,rounded corners=2pt,fill=black!5,align=center,font=\footnotesize,below=8mm of s6,text width=3.4cm] (out) {\textbf{Output per claim:} evidence, verdict, separate influence indicator};
+\draw[arr] (s6)--(out);
+\end{tikzpicture}
+\caption{Candidate PROV-RAG pipeline. Support (3a) and influence (3b) are computed by independent procedures and stored as distinct relations, which is the key design constraint.}\label{fig:pipeline2}
+\end{figure}
+
+\subsection{A PROV-O model for the running example}
+
+\begin{figure}[H]
+\centering
+\tikzset{ent/.style={draw,ellipse,fill=yellow!25,align=center,inner sep=2pt,minimum width=2.3cm,font=\footnotesize},
+  act/.style={draw,fill=blue!15,align=center,inner sep=3pt,minimum width=2.2cm,font=\footnotesize},
+  parr/.style={-{Stealth[length=2mm]},thick,cGrey},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}}
+\begin{tikzpicture}
+\node[ent] (z) at (6,3.4) {claim $z$: ``growth = 20\,\%''};
+\node[act] (g) at (6,1.7) {LLM generation};
+\node[ent] (p1) at (2.2,0) {$c_1$: 2023 table};
+\node[ent] (p2) at (6,0) {$c_2$: 2024 text};
+\node[ent] (p3) at (9.8,0) {$c_3$: staff costs};
+\draw[parr] (z)--(g) node[midway,right,lab] {wasGeneratedBy};
+\draw[parr] (g)--(p1) node[midway,above left,lab] {used, $\Delta$ high};
+\draw[parr] (g)--(p2) node[pos=0.5,right,lab] {used, $\Delta$ high};
+\draw[parr] (g)--(p3) node[midway,above right,lab] {used, $\Delta\approx 0$};
+\node[font=\small] at (6,-0.9) {(a) \emph{Contributive}: how the claim was generated; influence is stored on the qualified usages};
+\end{tikzpicture}
+
+\vspace{6mm}
+\begin{tikzpicture}
+\node[ent] (r) at (4.2,3.4) {verdict: ``valid, 20.0\,\%''};
+\node[act] (v) at (4.2,1.7) {verification (recomputation)};
+\node[ent] (z2) at (9.4,1.7) {claim $z$};
+\node[ent] (v1) at (1.6,0) {EUR 100\,M, FY2023};
+\node[ent] (v2) at (6.8,0) {EUR 120\,M, FY2024};
+\node[ent] (s1) at (1.6,-1.7) {$c_1$};
+\node[ent] (s2) at (6.8,-1.7) {$c_2$};
+\draw[parr] (r)--(v) node[midway,right,lab] {wasGeneratedBy};
+\draw[parr] (v)--(z2) node[midway,above,lab] {used};
+\draw[parr] (v)--(v1) node[midway,above left,lab] {used};
+\draw[parr] (v)--(v2) node[midway,above right,lab] {used};
+\draw[parr] (v1)--(s1) node[midway,left,lab] {wasDerivedFrom};
+\draw[parr] (v2)--(s2) node[midway,left,lab] {wasDerivedFrom};
+\node[font=\small] at (5.2,-2.6) {(b) \emph{Corroborative}: how the claim is justified and checked};
+\end{tikzpicture}
+\caption{PROV-O sketch for the running example. Yellow ellipses are \texttt{prov:Entity}, blue rectangles \texttt{prov:Activity}. Two separate activities keep generation (influence) and verification (support and validity) apart; to our reading of the PROV constraints this also avoids giving one entity two generations.}\label{fig:prov}
+\end{figure}
+
+\begin{lstlisting}[caption={Turtle sketch of the qualified usage that carries the influence score (prefixes and the \texttt{ex:} vocabulary are placeholders).},captionpos=b]
+ex:gen1  a prov:Activity ;
+    prov:qualifiedUsage [ a prov:Usage ;
+        prov:entity   ex:c1 ;
+        ex:influence  "2.1"^^xsd:decimal ;      # Delta_1 (log-prob drop)
+        ex:method     ex:LeaveOneOut ] .
+ex:z     a prov:Entity ;  prov:wasGeneratedBy ex:gen1 ;
+    ex:text "Revenue grew by 20 % in 2024" .
+ex:v2023 a ex:Quantity ;  prov:wasDerivedFrom ex:c1 ;
+    ex:value 100 ; ex:unit ex:EUR ; ex:scale 1000000 ;
+    ex:period [ ex:start "2023-01-01"^^xsd:date ; ex:end "2023-12-31"^^xsd:date ] .
+\end{lstlisting}
+
+\paragraph{Design questions raised by the model.}
+\begin{enumerate}
+  \item \textbf{Where does support live?} PROV-O has no ``supports'' property. Candidates: a custom \texttt{ex:supportedBy} with a label (entails / contradicts / neutral) and a confidence, or a reified evidence-link node.
+  \item \textbf{Where does influence live?} On a qualified usage (as above) or on a dedicated \texttt{ex:Attribution} node that also records the method (LOO, surrogate, Shapley) and the substitution used.
+  \item \textbf{Granularity.} Passage, sentence, table row or table \emph{cell}? Cell-level provenance is needed for figures, but ablation is then applied to a linearised table and the cost multiplies.
+  \item \textbf{Constraint language.} SPARQL (\texttt{FILTER}, \texttt{BIND} for arithmetic), SHACL-SPARQL, or rules in the style of the team's numerical rule work. Arithmetic with tolerance for rounding is awkward in plain SHACL core.
+\end{enumerate}
+
+\subsection{Symbolic verification of a numerical claim}
+
+\begin{intuition}
+Verification is a \emph{recomputation}: ignore the number the LLM wrote, rebuild it from the extracted operands with a formula chosen independently, and compare within the precision at which the claim was stated.
+\end{intuition}
+
+\begin{definition}[Quantity and calculation claim]
+A \textbf{quantity} is $v=(x,\,u,\,s,\,m,\,e,\,\tau)$: value $x$, unit $u$, scale $s$ (e.g.\ $10^6$), metric $m$, entity $e$ and period $\tau=[t_\text{start},t_\text{end}]$. A \textbf{calculation claim} states that $y=f(v_1,\dots,v_p)$ for a function $f$ from a library $\mathcal{F}$ (difference, ratio, growth rate, sum, average, \dots), with $y$ stated to a given number of decimals.
+\end{definition}
+
+For the growth example, $f(v_1,v_2)=(x_2s_2-x_1s_1)/(x_1s_1)$. The claim is accepted when
+\begin{equation}
+\bigl|\,y-f(v_1,v_2)\,\bigr|\;\le\;\varepsilon_y,\qquad \varepsilon_y=\tfrac12\cdot10^{-d}
+\label{eq:tol}
+\end{equation}
+where $d$ is the number of decimals with which $y$ was written (so ``20\,\%'' tolerates a recomputed $19.5$--$20.5\,\%$), \emph{and} all structural constraints of Table~\ref{tab:constraints} hold.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Constraint family} & \textbf{Check} & \textbf{Failure example} \\
+\midrule
+Unit and scale & $u_1=u_2$ after conversion; scales normalised to a common one & EUR millions vs.\ EUR thousands \\
+Entity and metric & same $e$ and same $m$ (or an explicit equivalence) & revenue vs.\ net revenue \\
+Period order & $\tau_1$ \emph{before} $\tau_2$ for a growth between them (Allen relation \emph{before}/\emph{meets}) & growth computed backwards \\
+Period comparability & equal length (both fiscal years, or both quarters) & a quarter compared with a year \\
+Arithmetic & Equation~\eqref{eq:tol} & claimed 20\,\%, recomputed 25\,\% \\
+Evidence coverage & every operand has $\geq 1$ source with support label \emph{entails} & number with no source \\
+\bottomrule
+\end{tabularx}
+\caption{Candidate constraint library (inspired by QuanTemp's numerical aspects and by the temporal constraints of the host team).}\label{tab:constraints}
+\end{table}
+
+\begin{algorithm}[H]
+\caption{Verify a calculation claim (sketch)}\label{alg:verify}
+\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+\Input{claim $z$ with stated value $y$ and $d$ decimals; evidence passages $\Ctx$}
+\Output{verdict $\in\{\textsf{valid},\textsf{invalid},\textsf{abstain}\}$ and a justification subgraph}
+Extract operands $v_1,\dots,v_p$ from $\Ctx$ (value, unit, scale, metric, entity, period)\;
+\lIf{an operand is missing or ambiguous}{\Return \textsf{abstain}}
+Choose $f\in\mathcal{F}$ from the question or a metric dictionary, \emph{independently of $y$}\;
+Normalise units and scales; check entity, metric and period constraints\;
+\lIf{a structural constraint fails}{\Return \textsf{invalid} (with the violated constraint)}
+$\hat y \leftarrow f(v_1,\dots,v_p)$\;
+\lIf{$|y-\hat y|\le \tfrac12 10^{-d}$}{\Return \textsf{valid}}
+\Return \textsf{invalid}\;
+\end{algorithm}
+
+\paragraph{Complexity.} After extraction, Algorithm~\ref{alg:verify} is $O(p)$ per claim, so the cost of the whole pipeline is dominated by LLM calls: extraction (linear in the number of passages and claims) and attribution (Table~\ref{tab:attrib}). The \textsf{abstain} outcome, also used by VeriFin \citep{hall2026verifin}, matters: refusing to judge is better than a wrong verdict.
+
+%=====================================================================
+\section{Evaluation landscape}\label{sec:eval}
+%=====================================================================
+
+\subsection{Datasets}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{3.7cm}XX@{}}
+\toprule
+\textbf{Dataset} & \textbf{Content} & \textbf{Useful for} & \textbf{Caveat} \\
+\midrule
+FinQA \citep{chen2021finqa} & 8{,}281 expert QA pairs, S\&P~500 earnings reports (text + tables), gold reasoning programs & ground truth for the calculation; the offer's named benchmark & questions come with a given report; a RAG corpus must be built or simulated \\
+TAT-QA \citep{zhu2021tatqa} & 16{,}552 questions, 2{,}757 hybrid contexts, 182 reports; derivation and scale given & unit/scale errors; table + text operands & optional in the offer \\
+QuanTemp \citep{venktesh2024quantemp} & numerical claims from fact-checkers, with evidence & typology of numerical claims; claim-verification baselines & open web, not financial tables; claims, not RAG answers \\
+ALCE \citep{gao2023alce} & citation benchmark (e.g.\ ELI5) & baseline citation metrics & no numerical focus \\
+Pandore use cases & industry documents & realism & \textbf{subject to access approval} (offer) \\
+\bottomrule
+\end{tabularx}
+\caption{Candidate datasets.}\label{tab:datasets}
+\end{table}
+
+\subsection{Metrics (candidate)}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}Xp{3.1cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Metric} & \textbf{Inspired by} \\
+\midrule
+Support quality & citation/evidence precision and recall with an entailment judge, human check on a sample & ALCE, AIS \\
+Influence quality & agreement with LOO; \emph{counterfactual test}: substituting a figure should change the claim iff the passage is flagged influential & ContextCite, Wallat et al. \\
+Validity & accuracy, precision of \textsf{valid}, false-accept rate, abstention rate on claims with known truth & VeriFin \\
+Claim-level factuality & fraction of atomic claims supported & FActScore \\
+Usefulness & annotator study: can a reviewer find an error faster with the graph? & (to design) \\
+Cost & LLM calls, tokens, wall-clock per answer, per claim & Table~\ref{tab:attrib} \\
+\bottomrule
+\end{tabularx}
+\caption{Candidate metrics for the comparative study of reliability, usefulness and computational cost.}\label{tab:metrics}
+\end{table}
+
+\subsection{Compared approaches}
+The offer asks for a comparison of \textbf{citation-based}, \textbf{attribution-based}, \textbf{graph-based} and \textbf{hybrid} approaches. A minimal reading is:
+\begin{enumerate}
+  \item \emph{Citation-based}: the LLM cites passages itself; a judge scores support (ALCE-style).
+  \item \emph{Attribution-based}: influence scores only (LOO, ContextCite-style), with a threshold for ``cited''.
+  \item \emph{Graph-based}: extraction $\to$ provenance graph $\to$ symbolic verdict, ignoring influence.
+  \item \emph{Hybrid}: all three signals, reported separately and also combined.
+\end{enumerate}
+
+\subsection{Validating an influence measure without ground truth}
+Influence has no human gold standard. The offer's ``controlled removal or substitution'' suggests a synthetic protocol (our proposal, to be tested): take a FinQA-style claim, \emph{substitute one operand in the context} (e.g.\ $120\to130$) and check (i)~that the generated claim changes accordingly and (ii)~that the attribution method assigns the highest influence to the modified passage. Insertions into irrelevant documents, as in \citet{wallat2025faithfulness}, give a complementary test for post-rationalization.
+
+%=====================================================================
+\section{Open questions and risks}\label{sec:risks}
+%=====================================================================
+
+\begin{enumerate}
+  \item \textbf{Claim-to-token mapping.} Influence is defined on generated text; extracted claims are paraphrases (\S\ref{sec:attribution}).
+  \item \textbf{Redundancy and synergy.} A growth rate needs two complementary operands; LOO may under-credit redundant copies of the same figure. Is LOO enough, or are Shapley-style approximations (\citealp{nematov2025shapley}) needed?
+  \item \textbf{Tables.} How to linearise tables for the LLM and for ablation, and at which granularity (row, cell) to attribute.
+  \item \textbf{Extraction errors.} GraphRAGProv found extraction and query errors even for correct answers \citep{elamrani2026graphragprov}; the verifier is only as good as the operand extraction. Abstention and extraction-quality metrics are essential.
+  \item \textbf{Open-weight vs.\ API models.} Likelihood-based attribution needs log-probabilities (and, for efficient methods, access to activations). Which model will be used must be fixed early.
+  \item \textbf{Compute budget.} Attribution multiplies LLM calls; the cost axis of the study needs a measurement protocol from the start.
+  \item \textbf{Data access.} Pandore industry data is subject to approval (offer); FinQA must be sufficient on its own.
+  \item \textbf{Recency of sources.} Several of the most relevant works are 2026 preprints or workshop papers (VeriFin, VeNRA, GraphRAGProv, how-provenance RAG) and should be re-checked for peer-reviewed versions before the final report.
+  \item \textbf{Exact references for host-team work.} The ESWC~2025 temporal validation paper is cited from its presentation page; the proceedings entry should be confirmed.
+\end{enumerate}
+
+%=====================================================================
+\section{Reading list and handover to step 2}\label{sec:next}
+%=====================================================================
+
+\paragraph{Priority reading (in this order).}
+\begin{enumerate}
+  \item \citet{cohenwang2024contextcite} and \citet{liu2025attribot}: the attribution primitives and their cost.
+  \item \citet{wallat2025faithfulness} and \citet{worledge2024unifying}: the conceptual separation of support and influence.
+  \item \citet{chen2021finqa}: data format, gold programs, evidence annotations.
+  \item \citet{hall2026verifin}: closest symbolic verification design.
+  \item \citet{elamrani2026graphragprov} and \citet{asma2026howprov}: provenance graphs for RAG.
+  \item \citet{w3c2013provo}: qualified patterns (\texttt{Usage}, \texttt{Generation}).
+  \item \citet{nassiri2023regnum}, \citet{soulard2024ic}: the host team's numerical and temporal machinery.
+\end{enumerate}
+
+\paragraph{Decisions that step 2 (requirements and architecture) must take.}
+\begin{itemize}
+  \item the LLM(s) and the access level needed for attribution (log-probabilities, activations);
+  \item the evidence unit and granularity (passage, row, cell);
+  \item the vocabulary extension of PROV-O (\S\ref{sec:design}) and the constraint language;
+  \item the FinQA protocol: how to turn question-with-report items into a retrieval setting, and which claims to verify;
+  \item the evaluation protocol of \S\ref{sec:eval}, including the counterfactual substitution test and the cost measurements.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

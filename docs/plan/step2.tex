@@ -1,0 +1,376 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------- colours ----------
+\definecolor{cA}{HTML}{2F6DB5}   % blue
+\definecolor{cB}{HTML}{D9822B}   % orange
+\definecolor{cC}{HTML}{3A9D5D}   % green
+\definecolor{cD}{HTML}{B8434B}   % red
+\definecolor{cE}{HTML}{7A5BA6}   % purple
+\definecolor{cGrey}{HTML}{6B7280}
+
+% ---------- boxes ----------
+\newtcolorbox{intuition}[1][Intuition]{enhanced,breakable,colback=cA!5,colframe=cA!70!black,
+  fonttitle=\bfseries\small,title={#1},left=6pt,right=6pt,top=3pt,bottom=3pt,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{definition}[1][Definition]{enhanced,breakable,colback=cC!5,colframe=cC!70!black,
+  fonttitle=\bfseries\small,title={#1},left=6pt,right=6pt,top=3pt,bottom=3pt,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{remark}[1][Note]{enhanced,breakable,colback=cB!6,colframe=cB!80!black,
+  fonttitle=\bfseries\small,title={#1},left=6pt,right=6pt,top=3pt,bottom=3pt,boxrule=0.6pt,arc=2pt}
+
+% ---------- listings ----------
+\lstdefinestyle{ttl}{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{black!25},
+  backgroundcolor=\color{black!3},breaklines=true,columns=fullflexible,keepspaces=true,
+  xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=6pt,showstringspaces=false}
+\lstset{style=ttl}
+
+% ---------- macros ----------
+\newcommand{\LLM}{\mathcal{M}}
+\newcommand{\Ctx}{\mathcal{C}}
+\newcommand{\prob}{\mathbb{P}}
+\newcommand{\tick}{\checkmark}
+\newcommand{\partl}{$\sim$}
+\newcommand{\none}{--}
+
+
+\title{\textbf{\Large PROV-RAG-Lite:\\[2pt] A scoped research project aligned with the PROV-RAG internship}\\[6pt]
+\large Step 2 of the project plan: design of the simplified project}
+\author{}
+\date{20 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2cm}
+
+\begin{abstract}
+\noindent
+This document defines a smaller project, \textbf{PROV-RAG-Lite}, that can be carried out alone in roughly eight to ten weeks, runs on a laptop or a single modest GPU, and still exercises every activity of the internship: claim extraction, support checking, influence measurement, provenance-graph construction and symbolic numeric verification. The project is framed as a small empirical study with three research questions, a controlled experimental protocol based on \emph{injected errors} (so that ground truth is known), four compared configurations, and fixed metrics. Everything here is a \emph{plan}; no code has been written. Statements about datasets and tools come from their repositories; design choices are mine and are marked as proposals.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+\section{Purpose, scope and what is cut}
+
+\subsection{Principle}
+The full internship asks for an end-to-end system over a retriever, an LLM, a knowledge graph and a verifier. A faithful reduction keeps the \emph{scientific question} and removes the \emph{engineering breadth}. The scientific question is:
+
+\begin{intuition}[Core question]
+When a RAG answer cites a passage for a numeric claim, are the \emph{support} (the passage contains the number), the \emph{influence} (the passage drove the generation) and the \emph{validity} (the number is correct for that entity, period and unit) the same thing, and can a PROV-O provenance graph with symbolic checks detect the cases where they differ?
+\end{intuition}
+
+\subsection{Cut table}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}XX@{}}
+\toprule
+\textbf{Aspect} & \textbf{Full internship} & \textbf{PROV-RAG-Lite (proposal)}\\
+\midrule
+Corpus & FinQA, possibly Pandore data & FinQA subset only\\
+Retrieval & Real retriever over reports & \emph{Controlled context}: gold evidence plus distractors\\
+Context size & Whatever retrieval returns & Fixed $n\in\{6,8\}$ passages\\
+Generator & Production-grade LLM & One small open-weight model with log-probabilities\\
+Attribution & Several methods compared & Leave-one-out plus substitution test; ContextCite as optional baseline\\
+Questions & Full benchmark & About 200 questions with 1--2 step programs\\
+Graph & Rich ontology & PROV-O plus a handful of extension terms\\
+Verification & Broad constraint set & Five constraint families, Python checker\\
+Evaluation & Open-ended & Injected-error protocol with known ground truth\\
+\bottomrule
+\end{tabularx}
+\caption{What is kept, what is simplified.}
+\end{table}
+
+\section{Research questions and hypotheses}
+
+\begin{definition}[RQ1: disagreement]
+How often does a cited passage \emph{support} a claim but have \emph{no influence} on it (post-rationalization), or influence it without supporting it?
+\end{definition}
+\begin{definition}[RQ2: symbolic detection]
+Does graph-based verification (units, scale, entity, period, arithmetic) detect numeric and temporal errors that citation checks and attribution alone miss?
+\end{definition}
+\begin{definition}[RQ3: cost--reliability]
+What does each configuration cost (forward passes, seconds per answer), and where does extra cost stop paying off?
+\end{definition}
+
+\paragraph{Hypotheses (proposals to test, not claims).}
+\begin{enumerate}[label=H\arabic*.]
+\item Support and influence disagree on a non-negligible fraction of claims, and the fraction grows with the number of distractors.
+\item Citation-only checking is blind to period and scale errors when the wrong value is present in the cited passage.
+\item The hybrid configuration dominates the others on F1 for error detection, at a cost of $n+1$ extra forward passes per claim.
+\end{enumerate}
+A negative result on any of them is publishable as an honest finding and is a valid outcome of the project.
+
+\section{Architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw,rounded corners=2pt,minimum height=9mm,minimum width=22mm,align=center,inner sep=4pt,fill=#1},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+\node[box=cA!10] (d) {FinQA\\subset};
+\node[box=cA!10,right=8mm of d] (c) {Controlled\\context};
+\node[box=cB!15,right=8mm of c] (g) {Generator\\+ citations};
+\node[box=cB!15,right=8mm of g] (e) {Claim \&\\quantity\\extraction};
+\draw[arr] (d)--(c); \draw[arr] (c)--(g); \draw[arr] (g)--(e);
+\node[box=cC!15,below=14mm of c] (s) {Support\\check};
+\node[box=cC!15,below=14mm of g] (i) {Influence\\(LOO, subst.)};
+\node[box=cE!15,below=14mm of e] (p) {PROV-O\\graph};
+\draw[arr] (e.south)--(p.north);
+\draw[arr] (e.south west)+(0,0) -- ++(0,-4mm) -| (i.north);
+\draw[arr] (e.south west)+(0,0) -- ++(0,-4mm) -| (s.north);
+\draw[arr] (s)--++(0,-12mm)-|(p.south west);
+\draw[arr] (i)--(p);
+\node[box=cD!12,below=12mm of p] (v) {Constraint\\verifier};
+\draw[arr] (p)--(v);
+\node[box=cGrey!15,left=8mm of v,minimum width=40mm] (m) {Metrics against\\injected-error truth};
+\draw[arr] (v)--(m);
+\end{tikzpicture}
+\caption{PROV-RAG-Lite data flow. Support and influence are computed independently, then both are recorded in the graph, which the verifier reads.}
+\end{figure}
+
+\subsection{Stages}
+\begin{enumerate}
+\item \textbf{Context building.} For a FinQA example, take the annotated gold supporting facts and add distractor sentences or table rows from the same report until the context holds $n$ passages. FinQA provides \texttt{gold\_inds}, described as the gold supporting facts \citep{finqarepo}.
+\item \textbf{Generation.} The model answers with passage identifiers as citations.
+\item \textbf{Extraction.} Atomic claims and quantity tuples $(\text{value},\text{unit},\text{scale},\text{metric},\text{entity},\text{period})$.
+\item \textbf{Support.} Does the cited passage contain the value (string or numeric match, optional NLI)?
+\item \textbf{Influence.} $\Delta_i = \log\prob(z\mid q,\Ctx)-\log\prob(z\mid q,\Ctx\setminus\{c_i\})$, plus a substitution test (alter the number in $c_i$ and see whether the claim moves). Scoring a fixed response costs $n+1$ forward passes.
+\item \textbf{Graph.} One \texttt{prov:Entity} per passage and claim, two activities (generation, verification), \texttt{prov:qualifiedUsage} carrying $\Delta_i$.
+\item \textbf{Verification.} Constraint checker returns \emph{valid}, \emph{invalid} or \emph{abstain}.
+\end{enumerate}
+
+\section{Data and controlled context}
+
+\subsection{FinQA facts relied upon}
+Per its repository, each example has \texttt{pre\_text}, \texttt{post\_text}, \texttt{table}, \texttt{id} and a \texttt{qa} object with \texttt{question}, \texttt{program}, \texttt{gold\_inds}, \texttt{exe\_ans} and \texttt{program\_re}. The private test split contains only questions \citep{finqarepo}. Programs look like \texttt{subtract(5829, 5735)} and end with an EOF token. The repository is under the MIT license \citep{finqarepo}; dataset origin and design are in \citet{chen2021finqa}.
+
+\begin{remark}[Not verified]
+Split sizes, the full operator list and the exact format of \texttt{gold\_inds} entries were not confirmed from the sources I read. Milestone M0 inspects the real files before any design depends on them.
+\end{remark}
+
+\subsection{Subset selection (proposal)}
+\begin{itemize}
+\item Keep examples whose program has one or two operations among difference, ratio, percentage change, sum.
+\item Require that all program arguments are present in the gold facts.
+\item Draw about 200 examples from the public data, stratified by operation, fixed random seed, list of ids stored in the repo.
+\item Use the training or development portion for prompt tuning and the rest for the final run, so nothing is tuned on evaluation items.
+\end{itemize}
+
+\section{Provenance schema and SPARQL}
+
+The schema reuses PROV-O \citep{w3c2013provo}. Extension terms (prefix \texttt{pr:}) are mine and kept minimal.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+\texttt{prov:Entity} + \texttt{pr:Passage} & A context passage or table row\\
+\texttt{prov:Entity} + \texttt{pr:Claim} & An atomic claim in the answer\\
+\texttt{pr:Quantity} & Tuple with value, unit, scale, metric, entity, period\\
+\texttt{prov:Activity} \texttt{pr:Generation} & Model run producing the answer\\
+\texttt{prov:Activity} \texttt{pr:Verification} & Checker run\\
+\texttt{prov:qualifiedUsage} $\to$ \texttt{prov:Usage} & Carries \texttt{pr:influence} (the $\Delta_i$) and \texttt{pr:supports} (boolean)\\
+\texttt{pr:verdict} & valid, invalid or abstain\\
+\bottomrule
+\end{tabularx}
+\caption{Minimal vocabulary.}
+\end{table}
+
+\begin{lstlisting}[caption={Example query: claims cited with support but low influence.}]
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX pr:   <http://example.org/provrag#>
+SELECT ?claim ?passage ?delta WHERE {
+  ?claim a pr:Claim ; prov:qualifiedUsage ?u .
+  ?u prov:entity ?passage ; pr:supports true ; pr:influence ?delta .
+  FILTER (?delta < 0.1)
+}
+\end{lstlisting}
+
+The threshold $0.1$ is a placeholder; M4 calibrates it on the development split.
+
+\section{Verification constraints}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Family} & \textbf{Check} & \textbf{Verdict if violated}\\
+\midrule
+Unit and scale & Claim and evidence use compatible units, thousands vs millions normalised & invalid\\
+Entity and metric & Same company and same line item in claim and evidence & invalid\\
+Period & Same fiscal period; comparisons use comparable periods & invalid\\
+Arithmetic & Recompute from the cited values; tolerance $|y-f(v)|\le\tfrac12 10^{-d}$ & invalid\\
+Coverage & Every quantity of the claim has at least one cited source & abstain\\
+\bottomrule
+\end{tabularx}
+\caption{Constraint families.}
+\end{table}
+
+\section{Experimental protocol}
+
+\subsection{Injected errors}
+Ground truth comes from corrupting otherwise correct answers in controlled ways, so that each corrupted claim has a known error type.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  node distance=6mm,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,minimum width=32mm,fill=#1},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box=cA!12] (o) {Original\\correct answer};
+\node[box=cD!12,right=22mm of o,yshift=21mm] (e1) {E1 wrong value};
+\node[box=cD!12,below=3mm of e1] (e2) {E2 wrong period};
+\node[box=cD!12,below=3mm of e2] (e3) {E3 wrong scale/unit};
+\node[box=cD!12,below=3mm of e3] (e4) {E4 wrong entity/metric};
+\node[box=cD!12,below=3mm of e4] (e5) {E5 wrong arithmetic};
+\node[box=cD!12,below=3mm of e5] (e6) {E6 citation swapped};
+\foreach \k in {1,2,3,4,5,6}{\draw[arr] (o.east)--(e\k.west);}
+\node[box=cC!12,right=18mm of e3,yshift=-6mm] (t) {Labelled test set\\(known error type)};
+\foreach \k in {1,...,6}{\draw[arr] (e\k.east)--(t.west);}
+\end{tikzpicture}
+\caption{Perturbation taxonomy (proposal). E6 changes only the citation, so it tests support without changing the claim.}
+\end{figure}
+
+A fraction of claims stays uncorrupted (proposal: half), so precision is measurable.
+
+\subsection{Configurations compared}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Config} & \textbf{Signal used} & \textbf{Flags a claim when}\\
+\midrule
+C1 Citation-only & Support check & cited passage lacks the value\\
+C2 Attribution-only & Influence $\Delta_i$ & cited passage has $\Delta_i$ below threshold\\
+C3 Graph-only & Constraints on extracted tuples & any constraint violated\\
+C4 Hybrid & All three & any of the above, or disagreement\\
+\bottomrule
+\end{tabularx}
+\caption{Four configurations.}
+\end{table}
+
+\subsection{Metrics}
+\begin{itemize}
+\item Error detection: precision, recall, F1, per error type E1--E6.
+\item Disagreement rate (RQ1): fraction of claims where support and influence disagree, with a confidence interval from bootstrapping.
+\item Abstention rate and the accuracy of the non-abstained verdicts.
+\item Cost (RQ3): forward passes and wall-clock seconds per answer.
+\item Extraction quality, reported separately so that checker errors are not blamed on the extractor: tuple accuracy on a manually checked sample.
+\end{itemize}
+
+\subsection{Threats to validity}
+Injected errors are cleaner than real ones; the controlled context removes retrieval noise; a single small model may not generalise; extraction mistakes propagate. The final report states each of these.
+
+\section{Repository layout}
+\begin{lstlisting}
+prov-rag-lite/
+  data/        subset_ids.json, build_context.py
+  src/
+    generate.py        # model + citations
+    extract.py         # claims, quantity tuples
+    support.py         # string / NLI check
+    influence.py       # leave-one-out, substitution
+    graph.py           # rdflib, PROV-O
+    verify.py          # constraint checker
+    inject.py          # E1..E6 perturbations
+  queries/     *.rq (SPARQL)
+  experiments/ configs/, results/
+  tests/       unit tests for verify.py and inject.py
+  report/      paper-style write-up
+\end{lstlisting}
+
+\section{Milestones}
+Durations are my estimates and depend on hardware access.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=0.9cm,y=-0.62cm]
+\foreach \w in {0,...,10}{\draw[gray!30] (\w,0.6)--(\w,8.2); \node[gray] at (\w,0.2) {\w};}
+
+\fill[cA!60] (0,1) rectangle (1,1.6);   \node[anchor=east] at (-0.1,1.3){M0 Data inspection};
+\fill[cA!60] (1,2) rectangle (2.5,2.6); \node[anchor=east] at (-0.1,2.3){M1 Context + generation};
+\fill[cB!60] (2,3) rectangle (4,3.6);   \node[anchor=east] at (-0.1,3.3){M2 Extraction + support};
+\fill[cB!60] (3.5,4) rectangle (5.5,4.6); \node[anchor=east] at (-0.1,4.3){M3 Influence};
+\fill[cE!60] (5,5) rectangle (6.5,5.6); \node[anchor=east] at (-0.1,5.3){M4 Graph + verifier};
+\fill[cD!60] (6.5,6) rectangle (8.5,6.6); \node[anchor=east] at (-0.1,6.3){M5 Injection + runs};
+\fill[cC!60] (8.5,7) rectangle (10,7.6); \node[anchor=east] at (-0.1,7.3){M6 Analysis + report};
+\node at (5,-0.3) {weeks};
+\end{tikzpicture}
+\caption{Indicative timeline (weeks).}
+\end{figure}
+
+\begin{enumerate}[label=\textbf{M\arabic*}.,start=0]
+\item Inspect real FinQA files; confirm \texttt{gold\_inds} format and operators; freeze subset ids.
+\item Context builder and generator; a first end-to-end answer.
+\item Extractor and support check; manual check on a small sample.
+\item Leave-one-out and substitution test; sanity check on toy contexts.
+\item Graph export, SPARQL queries, verifier with unit tests.
+\item Error injection, four configurations, full runs.
+\item Statistics, error analysis, write-up.
+\end{enumerate}
+
+\section{Risks}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}XX@{}}
+\toprule
+\textbf{Risk} & \textbf{Effect} & \textbf{Mitigation}\\
+\midrule
+Compute limits & Slow influence scoring & Small model, $n\le 8$, cache forward passes\\
+Weak extraction & Verifier blamed unfairly & Report extraction accuracy separately; few-shot prompts\\
+Small model unreliable at citing & Few usable claims & Constrain output format; fall back to sentence-level claims\\
+Threshold tuning leaks & Optimistic results & Calibrate on development split only\\
+Scope creep & Missed deadline & Anything beyond Table 1 goes to a ``future work'' list\\
+\bottomrule
+\end{tabularx}
+\caption{Risk register.}
+\end{table}
+
+\section{Alignment with the internship}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Internship activity} & \textbf{Lite counterpart}\\
+\midrule
+Atomic claim extraction & Extractor with quantity tuples\\
+Context attribution & Leave-one-out and substitution test\\
+Provenance in a knowledge graph & PROV-O graph with SPARQL queries\\
+Symbolic numeric verification & Constraint checker\\
+Evaluation on FinQA & Injected-error protocol on a FinQA subset\\
+\bottomrule
+\end{tabularx}
+\caption{Every activity of the offer has a reduced counterpart.}
+\end{table}
+
+\section{Next step}
+Step 3 would be M0--M1: inspect the FinQA files, freeze the subset, and produce a first end-to-end answer. I have not started it; it needs your decision on the model and on where it will run, since the sandbox here cannot reach model hubs.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
