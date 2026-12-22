@@ -69,4 +69,7 @@ def load_generation_config(path: str | Path) -> GenerationConfig:
         split=run.get("split", "all"),
         limit=None if limit is None else int(limit),
         output_dir=run["output_dir"],
+        rescore=bool(run.get("rescore", True)),
+        num_threads=m.get("num_threads"),
+        offset=int(run.get("offset", 0)),
     )

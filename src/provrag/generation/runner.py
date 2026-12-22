@@ -15,11 +15,16 @@ from provrag.utils.io import append_jsonl, read_jsonl, stable_hash
 logger = logging.getLogger(__name__)
 
 
-def select_contexts(contexts: list[Context], split: str, limit: int | None) -> list[Context]:
-    """Keep one split ('dev', 'eval' or 'all'), then the first `limit` in file order."""
+def select_contexts(
+    contexts: list[Context], split: str, limit: int | None, offset: int = 0
+) -> list[Context]:
+    """Keep one split ('dev', 'eval' or 'all'), then `limit` contexts from `offset` in file order.
+
+    Subset order is a seeded shuffle of a stratified draw, so a prefix is a random sample.
+    """
     if split not in ("dev", "eval", "all"):
         raise ValueError(f"split must be dev, eval or all, not {split!r}")
-    chosen = [c for c in contexts if split == "all" or c.split == split]
+    chosen = [c for c in contexts if split == "all" or c.split == split][offset:]
     return chosen if limit is None else chosen[:limit]
 
 
@@ -40,8 +45,14 @@ def generate_one(
 ) -> Generation:
     messages = build_messages(ctx, cfg.prompt_version)
     t0 = time.perf_counter()
-    response, gen_lp = model.generate(messages, cfg.max_new_tokens)
-    scores = model.score(messages, response)
+    if cfg.rescore:
+        response, gen_lp = model.generate(messages, cfg.max_new_tokens)
+        scores = model.score(messages, response)
+        source = "rescore"
+    else:
+        response, scores = model.generate_scored(messages, cfg.max_new_tokens)
+        gen_lp = scores.total
+        source = "decoder"
     seconds = time.perf_counter() - t0
     if not all(math.isfinite(x) for x in scores.logprobs):
         raise FloatingPointError(
@@ -65,6 +76,7 @@ def generate_one(
         seconds=round(seconds, 3),
         seed=cfg.seed,
         git_commit=commit,
+        logprob_source=source,
     )
 
 

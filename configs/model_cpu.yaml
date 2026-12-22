@@ -1,0 +1,23 @@
+# CPU execution (ADR 0003): Kaggle GPU quota exhausted, run locally on an i7-1360P, 16 GB RAM.
+# Model: Qwen2.5-1.5B-Instruct, the fallback named in ADR 0001 (4B does not fit in RAM in float32;
+# bfloat16 matmul is not usable on this CPU).
+model:
+  name: Qwen/Qwen2.5-1.5B-Instruct
+  revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+  dtype: float32
+  device: cpu
+  num_threads: 8            # 8 = 12 threads in speed (34.5 s vs 33.0 s per scoring pass), frees cores
+  chat_template_kwargs: {}
+decoding:
+  do_sample: false
+  max_new_tokens: 160
+prompt:
+  version: v1
+run:
+  seed: 13
+  contexts:
+    - data/interim/contexts/finqa_lite_v1_n6.jsonl
+  split: dev                # overridden on the command line: dev 20, then eval 60
+  limit: 20
+  rescore: false            # keep decoder log-probs (equal to score() within 1e-5); influence rescoring is done in M3
+  output_dir: data/interim/generations

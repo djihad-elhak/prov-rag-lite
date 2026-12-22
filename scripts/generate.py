@@ -35,9 +35,9 @@ def main(argv: list[str] | None = None) -> int:
              cfg.model_name, cfg.prompt_version, split, limit, commit)
 
     model = load_model(cfg.model_name, cfg.revision, cfg.dtype, cfg.device,
-                       cfg.chat_template_kwargs, cfg.seed)
+                       cfg.chat_template_kwargs, cfg.seed, cfg.num_threads)
     for path in cfg.contexts:
-        contexts = select_contexts(load_contexts(path), split, limit)
+        contexts = select_contexts(load_contexts(path), split, limit, cfg.offset)
         out = output_path(cfg.output_dir, path, cfg.model_name, cfg.prompt_version)
         run_generation(model, contexts, cfg, out, commit)
         log.info("output: %s", out)

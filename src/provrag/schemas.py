@@ -171,6 +171,9 @@ class Generation:
     seconds: float
     seed: int
     git_commit: str
+    # "rescore": tokens/logprobs from score() on the re-tokenised text;
+    # "decoder": from the decoder's own steps (CPU runs; matched score() to 1e-5 in tests).
+    logprob_source: str = "rescore"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -241,3 +244,6 @@ class GenerationConfig:
     split: str  # dev | eval | all
     limit: int | None  # first k contexts per file (in subset order), None for all
     output_dir: str
+    rescore: bool = True  # False: keep the decoder's log-probs, skip the score() pass
+    num_threads: int | None = None  # CPU threads for torch; None = torch default
+    offset: int = 0  # skip the first `offset` contexts of the split (to run in chunks)

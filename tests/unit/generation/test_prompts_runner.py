@@ -33,12 +33,16 @@ class FakeModel:
     def score(self, messages, response):
         return TokenScores(("a", "b"), (-1.0, -2.0), ((0, 1), (1, 2)), 50)
 
+    def generate_scored(self, messages, max_new_tokens):
+        text, _ = self.generate(messages, max_new_tokens)
+        return text, TokenScores(("a", "b", "c"), (-1.0, -1.5, -0.5), (), 50)
 
-def cfg(tmp_path):
+
+def cfg(tmp_path, **kw):
     return GenerationConfig(
         model_name="fake/Fake-1B", revision=None, dtype="float32", device="cpu",
         chat_template_kwargs={}, max_new_tokens=64, prompt_version="v1", seed=13,
-        contexts=("x.jsonl",), split="dev", limit=None, output_dir=str(tmp_path),
+        contexts=("x.jsonl",), split="dev", limit=None, output_dir=str(tmp_path), **kw,
     )
 
 
@@ -87,6 +91,19 @@ def test_run_is_resumable(tmp_path):
     assert g.git_commit == "abc123" and g.model == "fake/Fake-1B" and len(g.context_hash) == 64
 
 
+def test_decoder_scores_skip_rescoring(tmp_path):
+    out = tmp_path / "gen.jsonl"
+    run_generation(FakeModel(), [ctx("a")], cfg(tmp_path, rescore=False), out, "abc")
+    g = Generation.from_dict(next(read_jsonl(out)))
+    assert g.logprob_source == "decoder"
+    assert g.response_tokens == ("a", "b", "c") and g.response_logprob == -3.0
+
+
+def test_select_contexts_offset():
+    cs = [ctx("a"), ctx("b"), ctx("c"), ctx("d")]
+    assert [c.item_id for c in select_contexts(cs, "dev", 2, offset=1)] == ["b", "c"]
+
+
 def test_non_finite_scores_stop_the_run(tmp_path):
     class NanModel(FakeModel):
         def score(self, messages, response):
@@ -95,6 +112,17 @@ def test_non_finite_scores_stop_the_run(tmp_path):
     with pytest.raises(FloatingPointError):
         run_generation(NanModel(), [ctx("a")], cfg(tmp_path), tmp_path / "g.jsonl", "abc")
     assert not (tmp_path / "g.jsonl").exists()
+
+
+def test_old_records_default_to_rescore():
+    d = Generation(
+        context_id="a#n3", item_id="a", n=3, context_hash="h", model="m", prompt_version="v1",
+        decoding={}, response="r", response_tokens=("r",), token_logprobs=(-1.0,),
+        response_logprob=-1.0, generation_logprob=-1.0, n_prompt_tokens=5, seconds=1.0,
+        seed=13, git_commit="c",
+    ).to_dict()
+    del d["logprob_source"]
+    assert Generation.from_dict(d).logprob_source == "rescore"
 
 
 def test_review_and_report(tmp_path):
