@@ -11,6 +11,7 @@ import sys
 from provrag.context.pipeline import load_contexts
 from provrag.generation.model import load_model
 from provrag.influence.pipeline import influence_path, run_influence
+from provrag.injection.pipeline import correct_answers
 from provrag.schemas import Generation
 from provrag.support.pipeline import claims_path, load_claims, load_supports, support_path
 from provrag.utils.config import load_generation_config, load_yaml
@@ -32,6 +33,10 @@ def main(argv: list[str] | None = None) -> int:
     claims = load_claims(claims_path(cfg["processed_dir"], cfg["generations"]))
     supports = load_supports(support_path(cfg["processed_dir"], cfg["generations"]))
     contexts = {c.context_id: c for c in load_contexts(cfg["contexts"])}
+    if cfg.get("dev_correct_only", False):
+        # dev answers feed only calibration, which uses correct answers (ADR 0003)
+        keep = {g.context_id for g in correct_answers(contexts, gens)}
+        gens = [g for g in gens if contexts[g.context_id].split != "dev" or g.context_id in keep]
     commit = git_commit()
     log.info("model %s, %d answers, commit %s", mcfg.model_name, len(gens), commit)
     model = load_model(mcfg.model_name, mcfg.revision, mcfg.dtype, mcfg.device,

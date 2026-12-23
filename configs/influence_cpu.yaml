@@ -5,3 +5,4 @@ generations: data/interim/generations/finqa_lite_v1_n6__Qwen2.5-1.5B-Instruct__v
 processed_dir: data/processed          # claims and support from scripts/extract_support.py
 output_dir: data/interim/influence
 substitution: true
+dev_correct_only: true             # wrong dev answers are not used by calibration (ADR 0003)
