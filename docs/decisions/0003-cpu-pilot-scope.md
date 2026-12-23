@@ -36,3 +36,17 @@ Measurements on this machine:
 - Per clean answer ~3 min (generation + leave-one-out + substitution); total ~6 h of CPU.
 - The GPU path (`configs/model.yaml`, Qwen3-4B, n in {6, 8}, full subset) is unchanged and can be
   run later for the full study.
+
+## Execution notes (added 2026-12-23)
+- The unattended background run was stopped by Claude Code's low-memory guard (the float32 model
+  holds ~6.2 GB of 16 GB). The remaining model stages were run as resumable foreground chunks of
+  ~9 minutes (`scripts/chunk.sh`), checking free RAM before each chunk. The laptop also slept
+  once during generation; timings are therefore reported as medians.
+- int8 dynamic quantisation (`torch.ao.quantization.quantize_dynamic`) was tried to reduce memory
+  and rejected: log-probabilities were far from float32 (-265 vs -18.7 on the same answer) and
+  resident memory did not drop.
+- Influence was computed for all 60 evaluation answers and only the 6 correct development
+  answers (`dev_correct_only: true`): wrong development answers are used by no metric.
+- Outcome: 80 answers (95% parse, 27.5% numerically correct), 44 injected answers, calibration on
+  28 development claims, evaluation on 68 claims. Results: `experiments/results/cpu_pilot/`,
+  `report/main.tex`.

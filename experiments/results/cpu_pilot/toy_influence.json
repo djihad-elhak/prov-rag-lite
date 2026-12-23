@@ -1,0 +1,37 @@
+{
+ "all_ok": true,
+ "toys": [
+  {
+   "context": "TOY/2021/a.pdf-1#n4",
+   "driver": "P2",
+   "delta_value": {
+    "P1": 0.012,
+    "P2": 13.41,
+    "P3": 0.05,
+    "P4": 0.032
+   },
+   "substitution_delta": [
+    20.12
+   ],
+   "passes": 6,
+   "seconds": 12.387,
+   "ok": true
+  },
+  {
+   "context": "TOY/2021/b.pdf-1#n4",
+   "driver": "P1",
+   "delta_value": {
+    "P1": 9.845,
+    "P2": 0.0,
+    "P3": -0.0,
+    "P4": 0.001
+   },
+   "substitution_delta": [
+    13.888
+   ],
+   "passes": 6,
+   "seconds": 12.107,
+   "ok": true
+  }
+ ]
+}

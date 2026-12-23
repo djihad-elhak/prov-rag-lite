@@ -1,0 +1,253 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{PROV-RAG-Lite: are citation support, generation influence and numeric validity
+the same thing?}\\[4pt]\large A CPU pilot on FinQA}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a retrieval-augmented answer cites a passage for a number, three different properties are
+often conflated: the passage contains the number (\emph{support}), the passage drove the
+generation (\emph{influence}), and the number is right for its entity, period and unit
+(\emph{validity}). We measure the three separately on FinQA questions answered by a small
+open-weight model (Qwen2.5-1.5B-Instruct) over controlled contexts, record them in a PROV-O graph,
+and compare four error detectors on injected errors: citation support (C1), leave-one-out
+attribution (C2), a five-family symbolic verifier over the graph (C3) and their union (C4). This is
+a CPU pilot (20 development and 60 evaluation questions, one model). On the model's own citations,
+support and influence disagree on 25.3\% of (claim, cited passage) pairs (95\% CI 20.0--30.7),
+mostly cited passages that contain the value but barely influence it. A substitution test shows
+why: values the answer has already written are copied from the answer, not read from the passage.
+The verifier is the most precise detector (84\% precision) and the only one that catches most
+scale and arithmetic errors, but it misses swapped citations and abstains on about 40\% of claims;
+the hybrid reaches 91\% recall at 56\% precision. Attribution adds no detection beyond
+support and the verifier combined, but it is what separates values read from a passage from
+values copied from the answer. Attribution costs 7 forward passes per answer;
+the two symbolic checks cost well under a millisecond.
+\end{abstract}
+
+\section{Introduction}
+Citation-based evaluation of retrieval-augmented generation~\citep{lewis2020rag} usually asks
+whether a cited passage \emph{supports} a statement~\citep{rashkin2023ais,gao2023alce}. Attribution
+methods instead ask which context passages \emph{caused} the
+output~\citep{cohenwang2024contextcite,liu2025attribot}, and the two notions are known to
+differ~\citep{worledge2024unifying,wallat2025faithfulness}. For numeric answers over financial
+reports a third property matters: a number can be both supported and influential and still be
+wrong because the period, scale or metric does not match, or because the arithmetic is wrong.
+
+We ask three questions.
+\textbf{RQ1}: how often do support and influence disagree on the model's own citations?
+\textbf{RQ2}: does a graph-based symbolic verifier catch numeric and temporal errors that citation
+and attribution checks miss?
+\textbf{RQ3}: what does each configuration cost?
+
+\input{method}
+
+\section{Experimental setup}\label{sec:setup}
+\paragraph{Pilot scope.} The planned study (Qwen3-4B on GPU, 40 + 200 questions, $n\in\{6,8\}$)
+could not run because the GPU quota was exhausted. This pilot runs entirely on a laptop CPU
+(Intel i7-1360P, 8 threads, float32): Qwen2.5-1.5B-Instruct, contexts of $n=6$ passages, the first
+20 development and 60 evaluation questions of the subset (prefixes of a seeded shuffle, so random
+samples). The scope decision is recorded in ADR~0003 of the repository.
+
+\paragraph{Answers.} Table~\ref{tab:answers} summarises the 80 answers. The model follows the
+citation format (95\% parse) and cites a gold passage in about 80\% of answers, but only 27\% of
+evaluation answers are numerically right (loose match: 1\% relative error, or a percentage written
+for a ratio). The 22 correct answers (6 dev, 16 eval) are the clean material for error injection;
+44 corrupted answers result (12 dev, 32 eval; the per-type counts are in
+Table~\ref{tab:recall_by_type}). The evaluation set has 68 claims: 36 clean and 32 corrupted.
+
+\input{tables/answers}
+
+\paragraph{Calibration (development data only).} The arithmetic tolerance factor chosen for C3 is
+$k=10$ (dev F1 0.86), and the C2 threshold is $\tau=1.0$ nat on the claim tokens (dev F1 0.54),
+from 28 development claims (12 corrupted). Both are then fixed for the evaluation split.
+
+\paragraph{Sanity check of the influence signal.} On two hand-made toy contexts with one known
+driving passage, the real model gives the driving passage $\Delta\approx 10$--$13$ nats on the
+value tokens and every distractor $|\Delta| < 0.06$; substituting the number in the driving
+passage lowers the log-probability of the stated value by 14--20 nats.
+
+\section{Results}\label{sec:results}
+
+\subsection{RQ1: support and influence disagree on a quarter of citations}
+Table~\ref{tab:rq1} crosses support and influence ($\Delta\ge\tau$) on the 154 (claim, cited
+passage) pairs of evaluation answers whose claims contain a checkable value. 25.3\% of pairs
+disagree (95\% CI 20.0--30.7). The dominant case is \emph{support without influence} (20.1\%):
+the cited passage contains the value, yet removing it barely changes the claim. Influence without
+support is rare (5.2\%). The SPARQL queries over the PROV-O graphs return exactly the same counts
+as the Python computation.
+
+\input{tables/rq1}
+
+The substitution test (Table~\ref{tab:substitution}) explains most of the support-without-influence
+pairs. When a value appears in the answer for the first time, changing it in the supporting passage
+lowers its log-probability by a median 8.3 nats and moves it in 67\% of pairs. When the value was
+already written earlier in the answer (typically an operand repeated in a calculation), the median
+drop is 0.04 nats and only 5\% move: the model copies the number from its own previous sentence.
+Removing or altering the passage cannot change such a token, so leave-one-out marks the citation as
+non-influential even though the citation is correct in the corroborative sense. Support and
+influence measure different things, and the difference is systematic, not noise.
+
+\input{tables/substitution}
+
+Figure~\ref{fig:influence} shows the leave-one-out distribution by passage group. Cited gold
+passages are clearly influential (median 9.2 nats), uncited distractors are not (median 0.2).
+Cited distractors (median 0.5) and uncited gold passages (median 0.4) sit in between, both with
+a long tail: some uncited passages carry large influence, which the graph exposes (134 influential
+but uncited (claim, passage) pairs in the evaluation graphs).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/influence_groups.png}
+  \caption{Leave-one-out $\Delta$ on claim tokens by passage group (evaluation answers, claims with
+  checkable values).}
+  \label{fig:influence}
+\end{figure}
+
+\subsection{RQ2: the verifier catches what the others miss, but not everything}
+Table~\ref{tab:detection} gives overall detection and Figure~\ref{fig:recall} the recall per error
+type. The configurations are complementary.
+\begin{itemize}
+  \item \textbf{C3 (graph-only) is the most precise detector} (84.2\%, CI 70.6--100) and the only
+  one that catches most \emph{scale/unit} errors (E3: 67\% vs 17\% for C1 and 33\% for C2) and all
+  \emph{arithmetic} errors (E5: 100\% vs 50\% and 83\%). A wrong scale word or a wrong result leaves
+  the cited passage fully supporting the operands, so a support check cannot see it.
+  \item \textbf{C3 is blind to swapped citations} (E6: 0\%) by design: the swapped passage does not
+  contain the value, so the verifier has no evidence and abstains. C1 catches all of them and C2
+  five of six.
+  \item \textbf{Period and metric errors remain hard} (E2: 40\% for C3; E4: 33\%). The period
+  check needs a year in the evidence labels, and the metric check depends on the weakest extracted
+  field (Section~\ref{sec:extraction}). This is a negative result for RQ2 on E2 and E4 at this
+  scale (5 and 3 injected errors).
+  \item \textbf{The hybrid C4} reaches 90.6\% recall (CI 81.2--100), missing 3 of 32 errors,
+  but its precision (55.8\%) is limited by C1 and C2 false alarms on clean claims.
+\end{itemize}
+
+\input{tables/detection}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/recall_by_type.png}
+  \caption{Recall per injected error type on the evaluation split (E4 has 3 errors, E2 5, the
+  others 6; intervals are wide).}
+  \label{fig:recall}
+\end{figure}
+
+\input{tables/recall_by_type}
+
+The verifier abstains often: on 36\% of clean and 41\% of corrupted claims, whenever a value has no
+evidence in a cited passage (coverage). Among the 13 clean abstentions, 8 are plain stated values
+that the cited passage does not contain and 5 are claims with a calculation, typically a chained
+one whose intermediate result (the 16 in ``57 - 41 = 16, which is 16 / 41'') is in no passage.
+Abstention is not counted as a detection.
+
+\subsection{RQ3: cost}
+Table~\ref{tab:cost} compares costs. Support and the verifier are string and arithmetic operations
+(well under a millisecond per answer). Leave-one-out needs one pass per passage plus the
+full-context pass (7 for $n=6$): about 41 seconds per answer on this CPU with key-value cache reuse,
+comparable to generating the answer itself. The substitution test adds 3.7 passes per answer.
+As a detector, attribution does not pay for itself in this pilot: C1 or C3 already catch all 29
+errors that C4 finds, so C2 adds no detection of its own, only 7 more false alarms (C1 $\cup$ C3
+alone: recall 90.6\%, precision 64.4\%, against 55.8\% for C4). Its value lies elsewhere: it is
+what separates values read from a passage from values copied from the answer (RQ1) and what
+reveals influential passages that are not cited.
+
+\input{tables/cost}
+
+\subsection{Extraction accuracy (reported separately)}\label{sec:extraction}
+On 30 evaluation claims (84 quantities) checked by hand after the extractor was frozen
+(Table~\ref{tab:extraction}), values, units and scales are always right, claim segmentation 97\%,
+periods 98\% and roles 92\%; the metric phrase is right only for 66\% of the quantities that have
+one, and 79\% of tuples are right in every field. The sample was judged by the assistant that wrote
+the extractor, not by an independent annotator.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Field & Judged & Correct & Accuracy \% \\
+\midrule
+claim segment + citations & 30 & 29 & 96.7 \\
+value & 84 & 84 & 100.0 \\
+role & 84 & 77 & 91.7 \\
+unit & 84 & 84 & 100.0 \\
+scale & 84 & 84 & 100.0 \\
+metric & 38 & 25 & 65.8 \\
+period & 84 & 82 & 97.6 \\
+full tuple & 84 & 66 & 78.6 \\
+\bottomrule
+\end{tabular}
+\caption{Extraction accuracy on a hand-checked sample of evaluation claims.}
+\label{tab:extraction}
+\end{table}
+
+\section{Error analysis}
+\paragraph{False alarms on clean claims.} Of the 36 clean claims, C1 flags 15 and C2 18. C1's
+false alarms are of two kinds: 10 claims whose values the cited passages do not contain, although
+the final answer is right (for instance ``Boston has 30000 square feet'' citing a passage without
+30000, or a value cited from the wrong row), and 5 chained calculations whose intermediate result
+is cited as if it were in a passage. The 7 clean claims flagged by C2 alone all contain a calculation, typically
+over operands already written in an earlier sentence (``The difference is 3538 - 3480 = 58''):
+the operands are copied from the answer, so no passage is influential
+(Table~\ref{tab:substitution}). The clean label is therefore
+noisy: a correct final answer does not make every intermediate claim correct. C3's three false
+alarms are two period mismatches on phrases such as ``3.07\% of the 2011 value'', where the year
+names the base of a ratio rather than the period of the claim, and one metric mismatch.
+
+\paragraph{Missed errors.} C4 misses three corrupted claims, all supported and all judged valid
+by the verifier: a scale word added to a price per barrel whose table row has no scale label
+(``\$95.11 billion/bbl'', so the unit/scale check has nothing to compare); a metric edit whose new
+phrase (``asset retirement liability'') still shares content words with the passage labels; and a
+period edit to a year (2011) that the cited passage also reports, so the period check passes. In
+each case the graph holds no evidence attribute that contradicts the claim: the verifier checks
+consistency with the cited passage, not that the claim answers the question.
+
+\section{Limitations}
+\begin{itemize}
+  \item \textbf{Small pilot.} One small model, $n=6$ only, 60 evaluation questions, 36 clean and
+  32 corrupted evaluation claims (3--6 per error type). Intervals are wide; per-type differences of
+  one or two errors are not significant. The 4B model, $n=8$ and the full subset are future work.
+  \item \textbf{Low answer accuracy.} Only 27\% of answers are correct, so injection is limited to
+  22 answers, and the clean set inherits their imperfect intermediate claims.
+  \item \textbf{Injected errors are cleaner than real ones}, and the verifier's rules were written
+  with the injection types in mind.
+  \item \textbf{Controlled context} removes retrieval noise; distractors come from the same report.
+  \item \textbf{Rule-based extraction} with a weak metric field propagates into C1 and C3; its
+  accuracy was judged by the assistant, not by an independent annotator.
+  \item \textbf{Influence variants.} Leave-one-out on injected answers is restricted to the
+  corrupted claim's cited passages; the substitution test is scored by log-probability, not by
+  regenerating the answer.
+  \item \textbf{Calibration} uses 28 development claims; $\tau$ and $k$ are coarse.
+\end{itemize}
+
+\section{Conclusion}
+In this pilot, support, influence and validity are measurably different properties of a numeric
+citation. A quarter of the model's own citations are supported but not influential or vice versa,
+largely because repeated values are copied from the answer rather than read from the passage. No
+single check covers all error types: the symbolic verifier over the provenance graph is the most
+precise and the only one that sees scale and arithmetic errors, citation support is needed for
+swapped citations, and their union catches 91\% of injected errors at the price of noisy clean
+labels. Keeping the three signals as separate, queryable attributes of each (claim, passage) usage
+in a PROV-O graph is what makes these distinctions visible.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

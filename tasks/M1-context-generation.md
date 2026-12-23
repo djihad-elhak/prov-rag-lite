@@ -17,8 +17,8 @@ Contexts in `data/interim/`; generation module; first answers with citations.
 
 ## Acceptance criteria
 - [x] Context builder deterministic (byte-identical rebuild; n6 contained in n8; 240 x 2 contexts in `data/interim/contexts/`)
-- [ ] Answers parse into claims with citations on a sample (code ready and smoke-tested on CPU; waiting for the Kaggle run of `configs/model.yaml` on 10 dev items x 2 sizes)
-- [x] ADRs written (0001 proposed until the Kaggle run, 0002 accepted)
+- [x] Answers parse into claims with citations on a sample (CPU pilot, ADR 0003: 80 answers of Qwen2.5-1.5B, 95% parse, mean per-answer citation rate of numeric sentences 98.8%, gold cited in 81%; review in `experiments/runs/cpu_pilot/generations.review.md`, not versioned: it quotes FinQA passages)
+- [x] ADRs written (0001 superseded for the pilot by 0003; 0002 accepted)
 
 ## Out of scope
 Extraction, influence.

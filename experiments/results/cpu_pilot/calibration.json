@@ -1,0 +1,9 @@
+{
+ "arithmetic_abs_factor": 10.0,
+ "dev_C3_f1": 0.8571428571428571,
+ "influence_threshold": 1.0,
+ "delta_kind": "claim",
+ "dev_C2_f1": 0.5384615384615384,
+ "dev_records": 28,
+ "dev_corrupted": 12
+}

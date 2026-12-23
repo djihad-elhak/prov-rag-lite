@@ -16,8 +16,8 @@ Labelled test set; results for C1-C4.
 4. Save predictions and metrics per run.
 
 ## Acceptance criteria
-- [ ] Every run reproducible from config and seed
-- [ ] Results saved in `experiments/`
+- [x] Every run reproducible from config and seed (`configs/experiments/cpu_pilot.yaml`, seed 13; `scripts/run_cpu_pilot.sh`)
+- [x] Results saved in `experiments/` (`experiments/results/cpu_pilot/`; full run folder in `experiments/runs/cpu_pilot/`, not versioned)
 
 ## Out of scope
 New methods.

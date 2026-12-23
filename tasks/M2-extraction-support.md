@@ -16,8 +16,8 @@ Claims and tuples in `data/processed/`; support module; manual accuracy estimate
 4. Manually label a sample and report extraction accuracy separately.
 
 ## Acceptance criteria
-- [ ] Extraction accuracy measured on a manual sample
-- [ ] Support check unit-tested
+- [x] Extraction accuracy measured on a manual sample (`docs/extraction-accuracy.md`: 30 eval claims, full tuple 79%, metric 66%; checked by the assistant)
+- [x] Support check unit-tested (`tests/unit/support/`)
 
 ## Out of scope
 Influence scoring, graph.

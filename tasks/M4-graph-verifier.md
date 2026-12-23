@@ -17,8 +17,8 @@ Claims, support flags, influence scores.
 5. Calibrate placeholder thresholds on dev data only.
 
 ## Acceptance criteria
-- [ ] Graphs load and queries return expected rows on fixtures
-- [ ] Verifier tests pass
+- [x] Graphs load and queries return expected rows on fixtures (`tests/unit/provenance/`; on real data SPARQL counts equal the Python counts)
+- [x] Verifier tests pass (`tests/unit/verification/`); arithmetic factor k=10 calibrated on dev
 
 ## Out of scope
 Error injection, full runs.

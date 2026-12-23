@@ -35,4 +35,15 @@ C1 citation-only, C2 attribution-only, C3 graph-only, C4 hybrid.
 Start with `CLAUDE.md` (working rules) and `ROADMAP.md` (milestones).
 
 ## Status
-Planning finished (steps 1-2). M0 done (data inspected, subset `finqa_lite_v1` frozen and reproducible from `configs/data.yaml` via `provrag.data`, tests passing, Kaggle chosen for GPU stages). Next: M1 in `tasks/M1-context-generation.md`.
+M0-M6 done as a **CPU pilot** (ADR 0003; the GPU quota was exhausted): Qwen2.5-1.5B-Instruct,
+n=6, 20 dev + 60 eval questions. Results in `report/main.md` (summary) and `report/main.tex`
+(paper; compile with pdflatex/bibtex, e.g. on Overleaf), metrics in
+`experiments/results/cpu_pilot/`.
+
+Headline (eval, 95% cluster-bootstrap CIs): support and influence disagree on 25.3% (20.0-30.7)
+of the model's own citations, mostly supported-but-not-influential citations of values the answer
+copies from its own earlier text; the graph verifier is the most precise detector (84%) and the
+only one catching most scale and arithmetic errors, the hybrid reaches 91% recall at 56% precision.
+
+Reproduce: `scripts/generate.py` (dev and eval, `configs/model_cpu.yaml`), then
+`bash scripts/run_cpu_pilot.sh`. Next step: the full study on GPU (`docs/future-work.md`).

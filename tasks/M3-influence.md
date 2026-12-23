@@ -17,8 +17,8 @@ Influence scores per (claim, passage).
 5. Optional: ContextCite baseline.
 
 ## Acceptance criteria
-- [ ] Toy contexts behave as expected
-- [ ] Cost recorded in forward passes and seconds
+- [x] Toy contexts behave as expected (`scripts/influence_toy_check.py`: driver Delta 10-13 nats, distractors < 0.06, substitution 14-20 nats)
+- [x] Cost recorded in forward passes and seconds (per answer in the influence files; summary in metrics.json `cost`)
 
 ## Out of scope
 Graph, verifier.

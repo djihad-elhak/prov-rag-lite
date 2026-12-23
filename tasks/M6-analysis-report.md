@@ -15,8 +15,8 @@ Tables, figures, `report/main.tex`.
 3. Write the report with limitations.
 
 ## Acceptance criteria
-- [ ] Each research question answered, including negative results
-- [ ] Limitations stated
+- [x] Each research question answered, including negative results (`report/main.tex`, `report/main.md`)
+- [x] Limitations stated
 
 ## Out of scope
 New experiments.

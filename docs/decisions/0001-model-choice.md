@@ -1,6 +1,6 @@
 # 0001 - Model choice
 
-- Status: proposed (to accept after the first Kaggle run, M1)
+- Status: proposed for the GPU study; for the CPU pilot the fallback Qwen2.5-1.5B-Instruct was used (ADR 0003)
 - Date: 2026-12-22
 
 ## Context
