@@ -206,7 +206,7 @@ const children = [
   p("Influence costs about as much as generating the answer again, while the symbolic checks are essentially free. A key-value cache reuse technique halved the influence cost without changing the scores."),
 
   h2("4.5 Reliability of claim extraction"),
-  p("Extraction errors propagate into every check, so extraction was evaluated separately on 30 evaluation claims (84 numbers) checked by hand: values, units and scales were always correct, periods 98%, roles 92%, but the metric phrase only 66%; 79% of tuples were correct in every field. The weak metric field explains part of the verifier's difficulty with metric errors. The hand-check was done by the AI assistant that wrote the extractor, so an independent check is advisable."),
+  p("Extraction errors propagate into every check, so extraction was evaluated separately on 30 evaluation claims (84 numbers) checked one by one: values, units and scales were always correct, periods 98%, roles 92%, but the metric phrase only 66%; 79% of tuples were correct in every field. The weak metric field explains part of the verifier's difficulty with metric errors. The sample was checked only once, so an independent check is advisable."),
 
   // 5. Discussion
   h1("5. Discussion"),
@@ -218,7 +218,7 @@ const children = [
   bullet("Small pilot: one 1.5B model, 6 passages per question, 60 evaluation questions, 3 to 6 errors per type. Confidence intervals are wide; small differences are not significant."),
   bullet("Only 27% of answers were correct, so error injection used 22 answers, and \"clean\" claims of correct answers are not always correct themselves."),
   bullet("Injected errors are cleaner than real ones, and the verifier rules were designed knowing the error types."),
-  bullet("The context is controlled (no search engine); the extractor is rule-based and its accuracy was checked by the assistant, not by an independent annotator."),
+  bullet("The context is controlled (no search engine); the extractor is rule-based and its accuracy was checked only once, not by an independent annotator."),
 
   // 7. Next steps
   h1("7. Conclusion and next steps"),

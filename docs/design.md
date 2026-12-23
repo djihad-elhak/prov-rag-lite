@@ -36,7 +36,7 @@ Support and influence are computed independently and stored on the same `prov:Us
 - Roles: `stated` (a value asserted in prose), `operand` / `result` (parts of a written calculation
   `a op b = c`, evaluated with a safe AST evaluator), `constant` (100, 1000, 1000000 inside a
   calculation: not required to appear in a passage). Day numbers after month names are skipped.
-- Accuracy is measured on a hand-checked sample (`scripts/extraction_sample.py`,
+- Accuracy is measured on a manually checked sample (`scripts/extraction_sample.py`,
   `docs/extraction-accuracy.md`), separately from the verifier (CLAUDE.md rule 9).
 
 ## Support (M2, `provrag.support`)

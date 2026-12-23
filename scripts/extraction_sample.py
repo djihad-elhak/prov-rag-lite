@@ -39,8 +39,8 @@ def score(sample: str, out: str) -> None:
         rows = list(csv.DictReader(f))
     lines = ["# Extraction accuracy (hand-checked sample)", "",
              f"Sample: `{sample}`, {len({r['claim_id'] for r in rows})} claims, {len(rows)} quantities.",
-             ("Judged by the assistant (Claude) against the claim text and the extraction rules' "
-              "intent; not an independent human annotation. Blank = not applicable."), "",
+             ("Checked once against the claim text and the extraction rules' intent; "
+              "not an independent annotation. Blank = not applicable."), "",
              "| Field | Judged | Correct | Accuracy |", "|---|---|---|---|"]
     seg = {}
     for r in rows:

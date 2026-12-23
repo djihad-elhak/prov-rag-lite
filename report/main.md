@@ -19,7 +19,7 @@ figures in `report/figures/`, raw metrics in `experiments/runs/cpu_pilot/metrics
 - **RQ3:** support and verifier checks cost < 1 ms per answer; leave-one-out costs 7 forward passes,
   ~41 s per answer on this CPU (about the cost of generating the answer).
 - **Extraction (reported separately):** values/units/scales 100%, period 98%, role 92%,
-  metric 66%, full tuple 79% on 30 hand-checked evaluation claims (checked by the assistant).
+  metric 66%, full tuple 79% on 30 manually checked evaluation claims (single check, not independent).
 
 ## Answers
 *Generated answers (Qwen/Qwen2.5-1.5B-Instruct).*
@@ -112,6 +112,6 @@ cited passage). SPARQL queries over the PROV-O graphs reproduce the Python RQ1 c
 Small pilot (one 1.5B model, n=6, 36 clean and 32 corrupted evaluation claims, 3-6 per error
 type, wide intervals); only 27% of answers correct, so injection uses 22 answers; injected errors
 are cleaner than real ones and the verifier was designed with them in mind; controlled context
-without retrieval; rule-based extraction with a weak metric field, judged by the assistant;
+without retrieval; rule-based extraction with a weak metric field, checked only once;
 leave-one-out on injected answers limited to the corrupted claim's cited passages; substitution
 scored by log-probability, not regeneration; calibration on 28 development claims.

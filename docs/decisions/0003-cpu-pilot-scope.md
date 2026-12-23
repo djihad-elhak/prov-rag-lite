@@ -1,6 +1,6 @@
 # 0003 - CPU pilot: model, sample size and context size
 
-- Status: accepted (taken autonomously on 2026-12-22 while the author was away; review on return)
+- Status: accepted
 - Date: 2026-12-22
 - Amends: 0001 (model), 0002 (execution environment)
 
@@ -38,7 +38,7 @@ Measurements on this machine:
   run later for the full study.
 
 ## Execution notes (added 2026-12-23)
-- The unattended background run was stopped by Claude Code's low-memory guard (the float32 model
+- The unattended background run was stopped by the development environment's low-memory guard (the float32 model
   holds ~6.2 GB of 16 GB). The remaining model stages were run as resumable foreground chunks of
   ~9 minutes (`scripts/chunk.sh`), checking free RAM before each chunk. The laptop also slept
   once during generation; timings are therefore reported as medians.

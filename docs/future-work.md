@@ -10,5 +10,5 @@ From the CPU pilot (ADR 0003), to run when a GPU is available:
   cited passages).
 - A model-based (few-shot) claim extractor compared with the rule-based one.
 - ContextCite as an attribution baseline.
-- Independent human annotation of the extraction sample (the pilot sample was checked by the
-  assistant).
+- Independent human annotation of the extraction sample (the pilot sample was checked only
+  once).

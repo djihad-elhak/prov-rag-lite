@@ -4,6 +4,8 @@ from __future__ import annotations
 import matplotlib
 
 matplotlib.use("Agg")
+import itertools
+
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
@@ -42,7 +44,7 @@ w, h = 2.1, 1.0
 xs = [0.1, 2.65, 5.2, 7.75]
 for (t, s), x in zip(STEPS, xs):
     box(ax, x, 2.8, w, h, t, s)
-for x0, x1 in zip(xs, xs[1:]):
+for x0, x1 in itertools.pairwise(xs):
     arrow(ax, (x0 + w, 3.3), (x1, 3.3))
 cx = [1.2, 3.95, 6.7]
 for (t, s), x in zip(CHECKS, cx):

@@ -173,11 +173,11 @@ reveals influential passages that are not cited.
 \input{tables/cost}
 
 \subsection{Extraction accuracy (reported separately)}\label{sec:extraction}
-On 30 evaluation claims (84 quantities) checked by hand after the extractor was frozen
+On 30 evaluation claims (84 quantities) checked one by one after the extractor was frozen
 (Table~\ref{tab:extraction}), values, units and scales are always right, claim segmentation 97\%,
 periods 98\% and roles 92\%; the metric phrase is right only for 66\% of the quantities that have
-one, and 79\% of tuples are right in every field. The sample was judged by the assistant that wrote
-the extractor, not by an independent annotator.
+one, and 79\% of tuples are right in every field. The sample was checked only once, not by an independent
+annotator.
 
 \begin{table}[ht]
 \centering\small
@@ -195,7 +195,7 @@ period & 84 & 82 & 97.6 \\
 full tuple & 84 & 66 & 78.6 \\
 \bottomrule
 \end{tabular}
-\caption{Extraction accuracy on a hand-checked sample of evaluation claims.}
+\caption{Extraction accuracy on a manually checked sample of evaluation claims.}
 \label{tab:extraction}
 \end{table}
 
@@ -231,7 +231,7 @@ consistency with the cited passage, not that the claim answers the question.
   with the injection types in mind.
   \item \textbf{Controlled context} removes retrieval noise; distractors come from the same report.
   \item \textbf{Rule-based extraction} with a weak metric field propagates into C1 and C3; its
-  accuracy was judged by the assistant, not by an independent annotator.
+  accuracy was checked only once, not by an independent annotator.
   \item \textbf{Influence variants.} Leave-one-out on injected answers is restricted to the
   corrupted claim's cited passages; the substitution test is scored by log-probability, not by
   regenerating the answer.

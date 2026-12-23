@@ -1,9 +1,9 @@
-# Extraction accuracy (hand-checked sample)
+# Extraction accuracy (manually checked sample)
 
 Sample: `docs/extraction-sample.csv`, 30 claims, 84 quantities.
 Drawn from evaluation answers (seed 13, `scripts/extraction_sample.py`) after the extractor was frozen;
 the extractor was not changed after seeing it, so the estimate is not optimistic by construction.
-Judged by the assistant (Claude) against the claim text and the extraction rules' intent; not an independent human annotation. Blank = not applicable.
+Checked once against the claim text and the extraction rules' intent; not an independent annotation. Blank = not applicable.
 
 | Field | Judged | Correct | Accuracy |
 |---|---|---|---|

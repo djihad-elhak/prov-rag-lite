@@ -7,7 +7,7 @@
 The author has no local GPU. Leave-one-out scoring needs n+1 forward passes per claim with a small open-weight model, which is slow on CPU.
 
 ## Decision
-- CPU-only stages (data, context, extraction, support, graph, verification, injection, metrics, tests) run locally in Claude Code.
+- CPU-only stages (data, context, extraction, support, graph, verification, injection, metrics, tests) run locally.
 - GPU stages (generation, influence scoring) run on Kaggle notebooks (GPU), reading code from the repository and writing results to `data/interim/` files that are copied back.
 - Every GPU stage is a script taking `--config`, resumable, caching forward passes to disk, so that session limits do not lose work.
 
