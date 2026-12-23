@@ -26,3 +26,5 @@ report/build/
 *.fls
 *.fdb_latexmk
 dist/
+report/PROV-RAG-Lite_report.docx
+~$*
