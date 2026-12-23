@@ -80,15 +80,25 @@ def tables(m: dict[str, Any]) -> dict[str, tuple[list[str], list[list[str]], str
             f"(n={r['pairs']}, threshold {m['calibration']['influence_threshold']})."
         ),
     )
+    s = m["rq1"]["substitution"]
+    t["substitution"] = (
+        ["Value mention", "Pairs", "Moves rate %", "Median drop (nats)"],
+        [[label, str(s[k]["pairs"]), _pct(s[k]["moves_rate"]), f"{s[k]['median_delta']:.2f}"]
+         for label, k in (("first mention", "first_mention"), ("repeated in answer", "repeated"))
+         if s.get(k) and s[k]["pairs"]]
+        + [["all", str(s["pairs"]), _pct(s["moves_rate"]), f"{s['median_delta']:.2f}"]],
+        ("Substitution test on supporting (claim value, cited passage) pairs: a value 'moves' when "
+        "changing it in the passage lowers its log-probability by at least the threshold."),
+    )
     cost = m["cost"]
     t["cost"] = (
         ["Configuration", "Forward passes / answer", "Seconds / answer"],
         [[CONFIG_NAMES[c], f"{cost[c]['forward_passes']:.1f}" if cost[c]["forward_passes"] is not None else "-",
-          f"{cost[c]['seconds_per_answer']:.3f}" if cost[c]["seconds_per_answer"] is not None else "-"]
+          f"{cost[c]['seconds_per_answer']:.2g}" if cost[c]["seconds_per_answer"] is not None else "-"]
          for c in ("C1", "C2", "C3", "C4")],
         (
             "Cost on CPU (i7-1360P, 8 threads), excluding generation "
-            f"({cost['generation_seconds_per_answer']:.0f} s/answer)."
+            f"(median {cost['generation_seconds_per_answer']:.0f} s/answer)."
         ),
     )
     g = m["influence_by_group"]
@@ -153,7 +163,11 @@ def figure_influence(run_dir: Path, path: Path) -> None:
     ax.set_yticks(range(1, len(keep) + 1))
     ax.set_yticklabels([f"{g} (n={len(d)})" for g, d in keep], fontsize=7, color=TEXT)
     ax.axvline(0, color=TEXT2, linewidth=0.6, linestyle="--")
-    ax.set_xlabel("Leave-one-out Delta on claim tokens (nats)", fontsize=8, color=TEXT)
+    ax.set_xscale("symlog", linthresh=1.0)
+    ax.set_xticks([-1, 0, 1, 10, 100])
+    ax.set_xticklabels(["-1", "0", "1", "10", "100"])
+    ax.set_xlabel("Leave-one-out Delta on claim tokens (nats, symmetric log scale)", fontsize=8,
+                  color=TEXT)
     ax.xaxis.grid(True, color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
     for s in ("top", "right"):

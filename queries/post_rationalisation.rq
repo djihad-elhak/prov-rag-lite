@@ -1,10 +1,12 @@
 # Cited passages that support a claim but have low influence on it (post-rationalisation).
 # {threshold} is filled by provrag.provenance.graph.run_query (calibrated on dev data).
+# Only claims with checkable values (stated or operand): support is undefined otherwise.
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX pr:   <http://example.org/provrag#>
 SELECT ?claim ?passage ?delta WHERE {
   ?claim a pr:Claim ; prov:qualifiedUsage ?u .
   ?u prov:entity ?passage ; pr:cited true ; pr:supports true ; pr:influence ?delta .
+  FILTER EXISTS { ?claim pr:hasQuantity ?q . ?q pr:role ?role . FILTER (?role IN ("stated", "operand")) }
   FILTER (?delta < {threshold})
 }
 ORDER BY ?claim ?passage

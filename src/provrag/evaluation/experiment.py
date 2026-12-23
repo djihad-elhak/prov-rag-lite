@@ -144,6 +144,18 @@ def run_experiment(config_path: str | Path) -> dict[str, Any]:
         "moves_rate": (sum(s.delta_value >= tau for s in subs) / len(subs)) if subs else None,
         "median_delta": statistics.median([s.delta_value for s in subs]) if subs else None,
     }
+    # Split by whether the value already appears earlier in the answer (copied from the answer's
+    # own text rather than read from the passage).
+    resp = {x.context_id: x.response for x in gens}
+    claim_map = {c.claim_id: c for c in claims}
+    for name, rep in (("first_mention", False), ("repeated", True)):
+        part = [s.delta_value for s in subs
+                if (s.quantity_raw in resp[claim_map[s.claim_id].context_id][:claim_map[s.claim_id].char_start]) == rep]
+        rq1["substitution"][name] = {
+            "pairs": len(part),
+            "moves_rate": (sum(d >= tau for d in part) / len(part)) if part else None,
+            "median_delta": statistics.median(part) if part else None,
+        }
     write_jsonl(out / "rq1_pairs.jsonl", pairs)
 
     # --- influence diagnostics: gold vs distractor, cited vs not (eval answers) ----------
@@ -183,11 +195,12 @@ def run_experiment(config_path: str | Path) -> dict[str, Any]:
     gen_seconds = [g.seconds for g in gens if contexts[g.context_id].split == "eval"]
     cost = {
         "answers": len(eval_infl),
-        "generation_seconds_per_answer": statistics.fmean(gen_seconds) if gen_seconds else None,
+        # median: wall-clock means are distorted by machine sleep during the CPU run
+        "generation_seconds_per_answer": statistics.median(gen_seconds) if gen_seconds else None,
         "C1": {"forward_passes": 0, "seconds_per_answer": t_support / n_ans},
         "C3": {"forward_passes": 0, "seconds_per_answer": t_verify / n_ans},
         "C2": {"forward_passes": statistics.fmean(loo_passes) if loo_passes else None,
-               "seconds_per_answer": statistics.fmean(loo_seconds) if loo_seconds else None},
+               "seconds_per_answer": statistics.median(loo_seconds) if loo_seconds else None},
         "substitution": {"forward_passes": statistics.fmean(sub_passes) if sub_passes else None},
     }
     cost["C4"] = {
