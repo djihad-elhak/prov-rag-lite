@@ -1,4 +1,4 @@
-# Results tables: cpu_pilot (commit b61efb41d79f)
+# Results tables: cpu_pilot (commit 8dfa6a03ff19)
 
 ## Generated answers (Qwen/Qwen2.5-1.5B-Instruct).
 
@@ -49,7 +49,7 @@
 
 | Configuration | Forward passes / answer | Seconds / answer |
 |---|---|---|
-| C1 citation-only | 0.0 | 5.9e-05 |
+| C1 citation-only | 0.0 | 5.1e-05 |
 | C2 attribution-only | 7.0 | 41 |
 | C3 graph-only | 0.0 | 0.00013 |
 | C4 hybrid | 7.0 | 41 |

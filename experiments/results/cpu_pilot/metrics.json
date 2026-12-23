@@ -1,6 +1,6 @@
 {
  "run": "cpu_pilot",
- "git_commit": "b61efb41d79f2921eb85f393ca238860ff7ab006-dirty",
+ "git_commit": "8dfa6a03ff193039d5bae0fbdea02f6ebfb67bf2",
  "model": "Qwen/Qwen2.5-1.5B-Instruct",
  "calibration": {
   "arithmetic_abs_factor": 10.0,
@@ -480,11 +480,11 @@
   "generation_seconds_per_answer": 41.428,
   "C1": {
    "forward_passes": 0,
-   "seconds_per_answer": 5.943166712919871e-05
+   "seconds_per_answer": 5.1225000061094764e-05
   },
   "C3": {
    "forward_passes": 0,
-   "seconds_per_answer": 0.00013082999891291062
+   "seconds_per_answer": 0.00012578166788443924
   },
   "C2": {
    "forward_passes": 7.0,
@@ -495,7 +495,7 @@
   },
   "C4": {
    "forward_passes": 7.0,
-   "seconds_per_answer": 41.00419026166604
+   "seconds_per_answer": 41.00417700666794
   }
  },
  "sparql": {
